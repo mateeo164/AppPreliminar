@@ -184,6 +184,13 @@ test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entra
   await expect(page.locator('html')).toHaveCSS('font-size', '17px');
   await expect(page.locator('html')).toHaveCSS('--acento', '#c9afff');
   await expect(page.locator('html')).toHaveCSS('--ion-font-family', 'Georgia, serif');
+  await page.evaluate(() => {
+    history.pushState(null, '', '/aula/leccion/inexistente');
+    dispatchEvent(new PopStateEvent('popstate'));
+  });
+  await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
+  await page.getByRole('link', { name: 'Volver a Inicio' }).click();
+  await expect(page).toHaveURL(/aula\/inicio$/);
 });
 
 test('migra la cuenta anterior con sus ajustes y progreso', async ({ page }) => {
@@ -236,4 +243,14 @@ test('migra la cuenta anterior con sus ajustes y progreso', async ({ page }) => 
   await expect(page.getByText('20 XP', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
   await expect(page.locator('html')).toHaveCSS('font-size', '18px');
+});
+
+test('envía las direcciones desconocidas a la página 404', async ({ page }) => {
+  for (const ruta of ['/ruta-desconocida', '/aula/ruta-desconocida']) {
+    await page.goto(ruta);
+    await expect(page).toHaveURL(/\/not-found$/);
+    await expect(page.getByRole('heading', { name: 'Página no encontrada' })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Volver al acceso' }).click();
+  await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
 });

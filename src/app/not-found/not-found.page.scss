@@ -1,0 +1,8 @@
+.pagina-perdida {
+  max-width: 40rem;
+  padding-top: clamp(2rem, 8vh, 5rem);
+}
+
+.pagina-perdida > * + * {
+  margin-top: .8rem;
+}

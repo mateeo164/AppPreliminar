@@ -1,0 +1,12 @@
+<ion-content>
+  <main class="contenedor pagina-perdida">
+    <p class="etiqueta">Error 404</p>
+    <h1>Página no encontrada</h1>
+    <p class="muted">Revisa la dirección o vuelve a la página principal.</p>
+    @if (usuario()) {
+      <ion-button routerLink="/aula/inicio">Volver a Inicio</ion-button>
+    } @else {
+      <ion-button routerLink="/acceso">Volver al acceso</ion-button>
+    }
+  </main>
+</ion-content>

@@ -1,7 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, type ActivatedRouteSnapshot, type Routes, type UrlTree } from '@angular/router';
 
-import { nivelDisponible } from './curso';
+import { cursoDeLeccion, nivelDisponible } from './curso';
 import { DatosService } from './datos.service';
 
 export const routes: Routes = [
@@ -31,9 +31,16 @@ export const routes: Routes = [
       {
         path: 'leccion/:id',
         canActivate: [
-          (ruta: ActivatedRouteSnapshot): boolean | UrlTree =>
-            nivelDisponible(ruta.paramMap.get('id') ?? '', inject(DatosService).completadas()) ||
-            inject(Router).createUrlTree(['/aula']),
+          (ruta: ActivatedRouteSnapshot): boolean | UrlTree => {
+            const id = ruta.paramMap.get('id') ?? '';
+            const router = inject(Router);
+
+            if (!cursoDeLeccion(id)) {
+              return router.createUrlTree(['/not-found']);
+            }
+
+            return nivelDisponible(id, inject(DatosService).completadas()) || router.createUrlTree(['/aula']);
+          },
         ],
         loadComponent: () => import('./leccion/leccion.page').then((m) => m.LeccionPage),
       },
@@ -41,9 +48,13 @@ export const routes: Routes = [
         path: 'ajustes',
         loadComponent: () => import('./ajustes/ajustes.page').then((m) => m.AjustesPage),
       },
-      { path: '**', redirectTo: '' },
+      { path: '**', redirectTo: '/not-found' },
     ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'acceso' },
-  { path: '**', redirectTo: 'acceso' },
+  {
+    path: 'not-found',
+    loadComponent: () => import('./not-found/not-found.page').then((m) => m.NotFoundPage),
+  },
+  { path: '**', redirectTo: 'not-found' },
 ];

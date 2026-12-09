@@ -136,23 +136,28 @@ export class LeccionPage {
         ? `${caso.nota} sí es mayor o igual que 10. Se ejecuta if.`
         : `${caso.nota} es menor que 10. Se ejecuta else.`;
 
-    if (bloque === caso.bloque) {
-      this.salida.set(caso.salida);
-    }
-    this.mensaje.set(bloque === caso.bloque ? explicacion : 'Revisa la comparación. ' + explicacion);
-  }
-
-  async avanzarCaso(cantidad: number): Promise<void> {
-    if (!this.salida() || this.guardando()) {
+    if (bloque !== caso.bloque) {
+      this.mensaje.set('Revisa la comparación. ' + explicacion);
       return;
     }
 
-    if (this.caso() + 1 < cantidad) {
+    this.salida.set(caso.salida);
+    this.mensaje.set(explicacion);
+  }
+
+  async avanzarCaso(): Promise<void> {
+    const actividad = this.leccion()?.actividad;
+    if (actividad?.tipo !== 'condicion' || !this.salida() || this.guardando()) {
+      return;
+    }
+
+    if (this.caso() + 1 < actividad.casos.length) {
       this.caso.update((caso) => caso + 1);
       this.limpiarResultado();
-    } else {
-      await this.completar();
+      return;
     }
+
+    await this.completar();
   }
 
   private limpiarResultado() {

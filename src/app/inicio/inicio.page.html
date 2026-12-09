@@ -28,7 +28,7 @@
       <h2 id="titulo-explorar">Explora los cursos</h2>
       <ion-segment aria-label="Vista de cursos" [value]="curso().id" (ionChange)="seleccionar($event.detail.value)">
         @for (opcion of cursos; track opcion.id) {
-        <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
+          <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
         }
       </ion-segment>
 
@@ -39,7 +39,7 @@
           <p class="muted">{{ completados() }} de {{ curso().lecciones.length }} ejercicios completados</p>
           <ul>
             @for (leccion of curso().lecciones; track leccion.id) {
-            <li>{{ leccion.titulo }}</li>
+              <li>{{ leccion.titulo }}</li>
             }
           </ul>
           <ion-button [routerLink]="['/aula']" [queryParams]="{ curso: curso().id }">

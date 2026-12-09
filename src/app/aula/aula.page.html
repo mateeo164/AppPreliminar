@@ -9,32 +9,32 @@
 
     <ion-segment aria-label="Cursos" [value]="seleccionado().id" (ionChange)="seleccionar($event.detail.value)">
       @for (opcion of cursos; track opcion.id) {
-      <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
+        <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
       }
     </ion-segment>
     <div class="distribucion">
       <section class="ruta" [attr.aria-label]="'Ejercicios de ' + seleccionado().nombre">
         <ol class="lecciones">
-          @for (leccion of lecciones(); track leccion.id; let i = $index) { @let completada =
-          datos.completadas().includes(leccion.id); @let abierta = disponible(leccion.id);
-          <li [class.mision-activa]="!completada && abierta">
-            <span class="posicion" aria-hidden="true">{{ completada ? '✓' : '0' + (i + 1) }}</span>
-            <div class="descripcion">
-              <h3>{{ leccion.titulo }}</h3>
-              <p class="muted">{{ leccion.resumen }}</p>
-            </div>
-            @if (abierta) {
-            <a
-              class="enlace-mision"
-              [routerLink]="['/aula/leccion', leccion.id]"
-              [attr.aria-label]="(completada ? 'Repasar ' : 'Abrir ') + leccion.titulo"
-            >
-              {{ completada ? 'Repasar' : 'Abrir' }} <span aria-hidden="true">↗</span>
-            </a>
-            } @else {
-            <p class="bloqueo">Pendiente del ejercicio anterior</p>
-            }
-          </li>
+          @for (leccion of lecciones(); track leccion.id; let i = $index) {
+            @let completada = datos.completadas().includes(leccion.id); @let abierta = disponible(leccion.id);
+            <li [class.mision-activa]="!completada && abierta">
+              <span class="posicion" aria-hidden="true">{{ completada ? '✓' : '0' + (i + 1) }}</span>
+              <div class="descripcion">
+                <h3>{{ leccion.titulo }}</h3>
+                <p class="muted">{{ leccion.resumen }}</p>
+              </div>
+              @if (abierta) {
+                <a
+                  class="enlace-mision"
+                  [routerLink]="['/aula/leccion', leccion.id]"
+                  [attr.aria-label]="(completada ? 'Repasar ' : 'Abrir ') + leccion.titulo"
+                >
+                  {{ completada ? 'Repasar' : 'Abrir' }} <span aria-hidden="true">↗</span>
+                </a>
+              } @else {
+                <p class="bloqueo">Pendiente del ejercicio anterior</p>
+              }
+            </li>
           }
         </ol>
       </section>

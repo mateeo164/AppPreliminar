@@ -10,10 +10,10 @@
           <legend>Color de acento</legend>
           <div class="colores">
             @for (color of colores; track color.nombre; let i = $index) {
-            <label>
-              <input type="radio" name="color" [value]="i" [checked]="borrador().color === i" />
-              {{ color.nombre }}
-            </label>
+              <label>
+                <input type="radio" name="color" [value]="i" [checked]="borrador().color === i" />
+                {{ color.nombre }}
+              </label>
             }
           </div>
         </fieldset>
@@ -21,7 +21,7 @@
           <label for="fuente">Tipo de letra</label>
           <select id="fuente" name="fuente" [value]="borrador().fuente" [disabled]="guardando()">
             @for (fuente of fuentes; track fuente.nombre; let i = $index) {
-            <option [value]="i">{{ fuente.nombre }}</option>
+              <option [value]="i">{{ fuente.nombre }}</option>
             }
           </select>
         </div>

@@ -13,45 +13,47 @@
       </section>
       <section class="panel-acceso" aria-labelledby="titulo-acceso">
         @if (listo()) {
-        <form class="form-acceso" (ngSubmit)="enviar()">
-          <h2 id="titulo-acceso">{{ registrando() ? 'Crea tu cuenta' : 'Inicia sesión' }}</h2>
-          @if (registrando()) {
-          <p class="muted">La contraseña debe tener al menos 6 caracteres.</p>
-          }
-          <ion-input
-            name="nombre"
-            label="Usuario"
-            labelPlacement="stacked"
-            fill="outline"
-            autocomplete="username"
-            [maxlength]="32"
-            [(ngModel)]="nombre"
-            required
-          />
-          <ion-input
-            name="clave"
-            label="Contraseña"
-            labelPlacement="stacked"
-            fill="outline"
-            type="password"
-            [autocomplete]="registrando() ? 'new-password' : 'current-password'"
-            [maxlength]="128"
-            [(ngModel)]="clave"
-            required
-          />
-          <ion-button expand="block" type="submit" [disabled]="ocupado()">
-            {{ registrando() ? 'Crear cuenta' : 'Entrar' }}
-          </ion-button>
-          <button type="button" class="modo-acceso" (click)="cambiarModo()" [disabled]="ocupado()">
-            {{ registrando() ? 'Ya tengo cuenta' : 'Crear otra cuenta' }}
-          </button>
-        </form>
+          <form class="form-acceso" (ngSubmit)="enviar()">
+            <h2 id="titulo-acceso">{{ registrando() ? 'Crea tu cuenta' : 'Inicia sesión' }}</h2>
+            @if (registrando()) {
+              <p class="muted">La contraseña debe tener al menos 6 caracteres.</p>
+            }
+            <ion-input
+              name="nombre"
+              label="Usuario"
+              labelPlacement="stacked"
+              fill="outline"
+              autocomplete="username"
+              [maxlength]="32"
+              [(ngModel)]="nombre"
+              required
+            />
+            <ion-input
+              name="clave"
+              label="Contraseña"
+              labelPlacement="stacked"
+              fill="outline"
+              type="password"
+              [autocomplete]="registrando() ? 'new-password' : 'current-password'"
+              [maxlength]="128"
+              [(ngModel)]="clave"
+              required
+            />
+            <ion-button expand="block" type="submit" [disabled]="ocupado()">
+              {{ registrando() ? 'Crear cuenta' : 'Entrar' }}
+            </ion-button>
+            <button type="button" class="modo-acceso" (click)="cambiarModo()" [disabled]="ocupado()">
+              {{ registrando() ? 'Ya tengo cuenta' : 'Crear otra cuenta' }}
+            </button>
+          </form>
         } @else {
-        <h2 id="titulo-acceso">Acceso</h2>
-        @if (!mensaje()) {
-        <p role="status">Cargando acceso…</p>
-        } } @if (mensaje()) {
-        <p class="aviso" role="alert">{{ mensaje() }}</p>
+          <h2 id="titulo-acceso">Acceso</h2>
+          @if (!mensaje()) {
+            <p role="status">Cargando acceso…</p>
+          }
+        }
+        @if (mensaje()) {
+          <p class="aviso" role="alert">{{ mensaje() }}</p>
         }
       </section>
     </div>

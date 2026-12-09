@@ -1,0 +1,158 @@
+<ion-content>
+  <main class="contenedor taller">
+    <a routerLink="/aula" [queryParams]="{ curso: curso()?.id }" class="etiqueta">← Mi ruta</a>
+    @if (leccion(); as actual) {
+    <h1 class="titulo-reto">{{ actual.titulo }}</h1>
+    @if (!practicando()) { @let archivo = actual.tutorial.archivo ?? actual.id;
+    <section class="tutorial" aria-label="Tutorial">
+      <video
+        #reproductor
+        [attr.aria-label]="'Tutorial de ' + actual.titulo"
+        [attr.aria-description]="actual.tutorial.descripcion"
+        [poster]="'assets/img/' + archivo + '.png'"
+        [src]="'assets/videos/' + archivo + '.mp4'"
+        controls
+        playsinline
+        preload="none"
+        width="960"
+        height="540"
+      ></video>
+      <ion-button (click)="abrirPractica()">Practicar</ion-button>
+    </section>
+    } @else {
+    <button type="button" class="enlace-pista ver-tutorial" (click)="volverAlTutorial()">Ver tutorial</button>
+    <div class="estacion">
+      <section class="mision" aria-label="Instrucción">
+        <h2>Instrucción</h2>
+        <p>{{ actual.objetivo }}</p>
+        @if (actual.ejemplo; as ejemplo) {
+        <details class="ejemplo">
+          <summary>Ejemplo</summary>
+          <div class="terminal">
+            <pre><code>{{ ejemplo }}</code></pre>
+          </div>
+        </details>
+        }
+        <button
+          type="button"
+          class="enlace-pista"
+          (click)="mostrarPista.set(!mostrarPista())"
+          [attr.aria-expanded]="mostrarPista()"
+          [attr.aria-controls]="'pista-' + actual.id"
+        >
+          {{ mostrarPista() ? 'Ocultar pista' : 'Ver pista' }}
+        </button>
+        <p [id]="'pista-' + actual.id" [hidden]="!mostrarPista()">{{ actual.pista }}</p>
+      </section>
+      <section class="practica" aria-label="Actividad">
+        <h2 class="barra-actividad">Práctica</h2>
+        @if (actual.actividad.tipo === 'texto') {
+        <h2 class="barra-actividad"><label for="texto-print">Completa la línea</label></h2>
+        <div class="linea-print">
+          <code>{{ actual.actividad.funcion }}(</code>
+          <input
+            id="texto-print"
+            type="text"
+            [value]="texto()"
+            (input)="escribirTexto($event)"
+            [disabled]="guardando()"
+            (keydown.enter)="comprobarTexto(actual.actividad.salida)"
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            maxlength="100"
+          />
+          <code>)</code>
+        </div>
+        <div class="acciones">
+          <ion-button (click)="comprobarTexto(actual.actividad.salida)" [disabled]="guardando() || !texto().trim()">
+            Comprobar texto
+          </ion-button>
+        </div>
+        } @else if (actual.actividad.tipo === 'orden') { @let actividad = actual.actividad;
+        <h2 class="barra-actividad">Piezas</h2>
+        <div class="piezas">
+          @for (pieza of actividad.piezas; track pieza; let i = $index) {
+          <button type="button" [disabled]="guardando() || piezas().includes(i)" (click)="agregarPieza(i)">
+            <code>{{ pieza }}</code>
+          </button>
+          }
+        </div>
+        <h2 class="barra-actividad">Tu código</h2>
+        <div class="codigo">
+          @for (pieza of piezas(); track pieza; let i = $index) {
+          <code [class.incorrecta]="errorEn() === i">{{ actividad.piezas[pieza] }}</code>
+          } @empty {
+          <p class="muted">Toca una pieza para empezar.</p>
+          }
+        </div>
+        <div class="acciones">
+          <ion-button
+            (click)="comprobarOrden(actividad)"
+            [disabled]="guardando() || piezas().length !== actividad.orden.length"
+          >
+            Comprobar orden
+          </ion-button>
+          <button type="button" (click)="deshacer()" [disabled]="guardando() || !piezas().length">Deshacer</button>
+        </div>
+        @if (pasos().length) {
+        <ol class="pasos" aria-label="Paso a paso">
+          @for (paso of pasos(); track paso) {
+          <li>{{ paso }}</li>
+          }
+        </ol>
+        } } @else { @let casos = actual.actividad.casos; @let actualCaso = casos[caso()];
+        <h2 class="barra-actividad">Valor de prueba</h2>
+        <div class="valor">
+          <code>nota = {{ actualCaso.nota }}</code><span>{{ caso() + 1 }} de {{ casos.length }}</span>
+        </div>
+        <div class="bloques">
+          <button
+            type="button"
+            aria-label="Bloque if"
+            (click)="elegirBloque('if')"
+            [disabled]="!!salida()"
+            [class.acertada]="salida() && actualCaso.bloque === 'if'"
+          >
+            <code>{{ actual.actividad.bloques.if }}</code>
+          </button>
+          <button
+            type="button"
+            aria-label="Bloque else"
+            (click)="elegirBloque('else')"
+            [disabled]="!!salida()"
+            [class.acertada]="salida() && actualCaso.bloque === 'else'"
+          >
+            <code>{{ actual.actividad.bloques.else }}</code>
+          </button>
+        </div>
+        } @if (salida()) {
+        <div class="terminal salida" aria-label="Salida del ejercicio">
+          <span>Salida</span>
+          <pre><code>{{ salida() }}</code></pre>
+        </div>
+        }
+        <div class="retorno">
+          <p class="aviso" role="status">{{ mensaje() }}</p>
+          @if (actual.actividad.tipo === 'condicion' && salida()) { @let hayOtroCaso = caso() + 1 <
+          actual.actividad.casos.length; @if (hayOtroCaso || !resuelto()) {
+          <ion-button (click)="avanzarCaso(actual.actividad.casos.length)" [disabled]="guardando()">
+            {{ hayOtroCaso ? 'Siguiente valor' : 'Terminar ejercicio' }}
+          </ion-button>
+          } } @if (resuelto()) {
+          <p class="nivel-completado">Ejercicio completado</p>
+          @if (siguiente(); as nivel) {
+          <ion-button [routerLink]="['/aula/leccion', nivel.id]">Siguiente ejercicio</ion-button>
+          } @else {
+          <ion-button routerLink="/aula" [queryParams]="{ curso: curso()?.id }">Volver a mi ruta</ion-button>
+          }
+          <button type="button" class="enlace-pista" (click)="reiniciar()">Volver a practicar</button>
+          }
+        </div>
+      </section>
+    </div>
+    } } @else {
+    <h1>Ejercicio no encontrado</h1>
+    }
+  </main>
+</ion-content>

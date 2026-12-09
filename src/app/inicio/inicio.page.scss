@@ -1,0 +1,65 @@
+.inicio {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: clamp(1.5rem, 5vw, 3.5rem);
+}
+
+.presentacion > p {
+  margin-top: .65rem;
+  max-width: 32ch;
+}
+
+.guia {
+  margin-top: 1.25rem;
+  border: 1px solid var(--borde);
+}
+
+.guia ion-item {
+  --background: var(--papel);
+  --color: var(--ion-text-color);
+  --border-color: var(--borde);
+}
+
+.guia p {
+  padding: .75rem 1rem;
+}
+
+.explorar ion-segment {
+  margin-block: .5rem .85rem;
+}
+
+ion-segment-button {
+  --color: var(--tinta-suave);
+  --color-checked: var(--acento);
+  --indicator-color: var(--acento);
+}
+
+.vista-curso {
+  border: 1px solid var(--borde);
+  background: var(--papel);
+}
+
+.vista-curso img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.detalle-curso {
+  padding: 1rem;
+}
+
+.detalle-curso ul {
+  padding-inline-start: 1.2rem;
+}
+
+.detalle-curso li + li {
+  margin-top: .25rem;
+}
+
+@media (max-width: 700px) {
+  .inicio {
+    grid-template-columns: 1fr;
+  }
+}

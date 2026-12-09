@@ -1,0 +1,122 @@
+.cabecera-aula {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .7rem;
+  padding-bottom: 1.35rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.saludo {
+  color: var(--tinta-suave);
+  overflow-wrap: anywhere;
+}
+
+.distribucion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(13rem, 30%);
+  align-items: start;
+  gap: clamp(1.35rem, 5vw, 3rem);
+  margin-top: 1.6rem;
+}
+
+.lecciones {
+  margin: .75rem 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--borde);
+}
+
+.lecciones li {
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr) minmax(6rem, 26%);
+  align-items: start;
+  gap: .85rem;
+  border-bottom: 1px solid var(--borde);
+  padding: 1rem .6rem;
+}
+
+.mision-activa {
+  background: var(--papel);
+  box-shadow: inset 3px 0 var(--acento);
+}
+
+.posicion {
+  color: var(--acento);
+  font: 1rem/1.5 var(--mono);
+}
+
+.descripcion p {
+  margin-top: .2rem;
+  font-size: .9rem;
+}
+
+.enlace-mision {
+  justify-self: end;
+  color: var(--acento);
+  font-size: .88rem;
+  font-weight: 650;
+  text-underline-offset: .22em;
+}
+
+.bloqueo {
+  color: var(--tinta-suave);
+  font-size: .79rem;
+  text-align: end;
+}
+
+.progreso {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  padding: 1rem;
+}
+
+.lectura {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-block: .85rem .5rem;
+  font: .87rem var(--mono);
+}
+
+.lectura strong {
+  color: var(--acento);
+  font-size: 1.35rem;
+}
+
+ion-progress-bar {
+  height: .4rem;
+}
+
+@media (max-width: 750px) {
+  .distribucion {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 490px) {
+  .lecciones li {
+    grid-template-columns: 1.65rem minmax(0, 1fr);
+    gap: .35rem .55rem;
+  }
+
+  .enlace-mision, .bloqueo {
+    grid-column: 2;
+    justify-self: start;
+    text-align: start;
+  }
+}
+
+ion-segment {
+  width: min(100%, 24rem);
+  margin-top: 1rem;
+}
+
+ion-segment-button {
+  --color: var(--tinta-suave);
+  --color-checked: var(--acento);
+  --indicator-color: var(--acento);
+}

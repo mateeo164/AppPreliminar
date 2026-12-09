@@ -1,0 +1,75 @@
+.acceso {
+  min-height: 100%;
+}
+
+.cabecera-acceso {
+  padding-bottom: .75rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.acceso-cuerpo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(16rem, 1fr);
+  align-items: start;
+  gap: clamp(2rem, 7vw, 6rem);
+  padding-block: clamp(2rem, 8vh, 5rem);
+}
+
+.presentacion {
+  max-width: 32rem;
+}
+
+.presentacion h1 {
+  margin-block: .45rem .75rem;
+}
+
+.presentacion .terminal {
+  margin-top: 1.4rem;
+}
+
+.archivo {
+  display: block;
+  border-bottom: 1px solid #535d4f;
+  margin-bottom: .75rem;
+  padding-bottom: .55rem;
+  color: var(--terminal-suave);
+  font: .8rem var(--mono);
+}
+
+.salida {
+  color: var(--terminal-suave);
+}
+
+.panel-acceso {
+  padding: 1.2rem;
+  border: 1px solid var(--borde);
+  border-top: 3px solid var(--acento);
+  background: var(--papel);
+}
+
+.form-acceso {
+  display: grid;
+  gap: .95rem;
+}
+
+.panel-acceso .aviso {
+  margin-top: .75rem;
+}
+
+@media (max-width: 710px) {
+  .acceso-cuerpo {
+    grid-template-columns: 1fr;
+    gap: 1.25rem;
+    padding-block: 1.6rem;
+  }
+}
+
+.modo-acceso {
+  justify-self: start;
+  border: 0;
+  padding: .35rem 0;
+  background: transparent;
+  color: var(--acento);
+  text-decoration: underline;
+  cursor: pointer;
+}

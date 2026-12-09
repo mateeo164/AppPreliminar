@@ -1,0 +1,58 @@
+<ion-content>
+  <main class="contenedor ajustes">
+    <h1>Apariencia</h1>
+    <div class="panel-ajustes">
+      <section id="controles-apariencia" class="campos-ajustes" aria-label="Controles de apariencia">
+        <div class="fila-ajuste">
+          <ion-toggle [checked]="borrador().oscuro" [disabled]="guardando()">Modo oscuro</ion-toggle>
+        </div>
+        <fieldset class="fila-ajuste" [disabled]="guardando()">
+          <legend>Color de acento</legend>
+          <div class="colores">
+            @for (color of colores; track color.nombre; let i = $index) {
+            <label>
+              <input type="radio" name="color" [value]="i" [checked]="borrador().color === i" />
+              {{ color.nombre }}
+            </label>
+            }
+          </div>
+        </fieldset>
+        <div class="fila-ajuste">
+          <label for="fuente">Tipo de letra</label>
+          <select id="fuente" name="fuente" [value]="borrador().fuente" [disabled]="guardando()">
+            @for (fuente of fuentes; track fuente.nombre; let i = $index) {
+            <option [value]="i">{{ fuente.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="fila-ajuste">
+          <ion-range
+            [min]="14"
+            [max]="20"
+            [step]="1"
+            [value]="borrador().tamano"
+            [pin]="true"
+            [disabled]="guardando()"
+            labelPlacement="stacked"
+            [label]="'Tamaño del texto · ' + borrador().tamano + ' px'"
+          />
+        </div>
+        <div class="guardar">
+          <ion-button (click)="guardar()" [disabled]="guardando()"> Guardar apariencia </ion-button>
+          <p role="status" class="aviso">{{ mensaje() }}</p>
+        </div>
+      </section>
+      <section class="vista-previa" id="vista-previa" aria-labelledby="titulo-previa">
+        <p class="etiqueta">Vista previa</p>
+        <div class="muestra">
+          <h2 id="titulo-previa">Ejemplo</h2>
+          <p class="muted">Este texto usa la letra y el tamaño seleccionados.</p>
+          <div class="terminal">
+            <pre><code>print("Hola, Python")</code></pre>
+          </div>
+        </div>
+      </section>
+    </div>
+    <footer class="creditos muted">Créditos: Mateo Almeida y Jonathan Cunguan</footer>
+  </main>
+</ion-content>

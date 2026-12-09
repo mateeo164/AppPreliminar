@@ -1,0 +1,52 @@
+<ion-content>
+  <main class="contenedor inicio">
+    <section class="presentacion" aria-labelledby="titulo-inicio">
+      <h1 id="titulo-inicio">LogicFlow</h1>
+      <p>
+        Practica programación con ejercicios de Python y JavaScript. Cada uno empieza con un video corto y termina con
+        una actividad.
+      </p>
+      <ion-accordion-group class="guia">
+        <ion-accordion value="ejercicio">
+          <ion-item slot="header"><ion-label>Cómo es un ejercicio</ion-label></ion-item>
+          <p slot="content">
+            Mira el ejemplo y pulsa Practicar. Según el tema, tendrás que completar código, ordenar instrucciones o
+            seguir una condición.
+          </p>
+        </ion-accordion>
+        <ion-accordion value="progreso">
+          <ion-item slot="header"><ion-label>Cómo se guarda el progreso</ion-label></ion-item>
+          <p slot="content">
+            Cada ejercicio resuelto suma 20 XP y abre el siguiente. El progreso se guarda en tu cuenta en este
+            navegador.
+          </p>
+        </ion-accordion>
+      </ion-accordion-group>
+    </section>
+
+    <section class="explorar" aria-labelledby="titulo-explorar">
+      <h2 id="titulo-explorar">Explora los cursos</h2>
+      <ion-segment aria-label="Vista de cursos" [value]="curso().id" (ionChange)="seleccionar($event.detail.value)">
+        @for (opcion of cursos; track opcion.id) {
+        <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
+        }
+      </ion-segment>
+
+      <div class="vista-curso" aria-live="polite">
+        <img [src]="'assets/img/' + curso().id + '.png'" alt="" width="960" height="540" />
+        <div class="detalle-curso">
+          <h3>{{ curso().nombre }}</h3>
+          <p class="muted">{{ completados() }} de {{ curso().lecciones.length }} ejercicios completados</p>
+          <ul>
+            @for (leccion of curso().lecciones; track leccion.id) {
+            <li>{{ leccion.titulo }}</li>
+            }
+          </ul>
+          <ion-button [routerLink]="['/aula']" [queryParams]="{ curso: curso().id }">
+            Ir al curso de {{ curso().nombre }}
+          </ion-button>
+        </div>
+      </div>
+    </section>
+  </main>
+</ion-content>

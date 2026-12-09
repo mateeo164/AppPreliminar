@@ -1,27 +1,65 @@
-#container {
-  text-align: center;
-
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+ion-header {
+  border-bottom: 1px solid var(--borde);
 }
 
-#container strong {
-  font-size: 20px;
-  line-height: 26px;
+ion-router-outlet {
+  position: relative;
+  flex: 1;
+  min-height: 0;
 }
 
-#container p {
-  font-size: 16px;
-  line-height: 22px;
-
-  color: #8c8c8c;
-
-  margin: 0;
+.barra {
+  width: min(100%, 73rem);
+  min-height: 3.4rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.15rem, 4vw, 3.25rem);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.75rem);
 }
 
-#container a {
+.enlaces {
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  min-width: 0;
+}
+
+.enlaces > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.4rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--tinta-suave);
   text-decoration: none;
+  padding-inline: .8rem;
+  font-size: .9rem;
+  cursor: pointer;
+}
+
+.enlaces .activo, .enlaces > *:hover {
+  color: var(--ion-text-color);
+  border-bottom-color: var(--acento);
+}
+
+.enlaces button {
+  margin-left: auto;
+}
+
+@media (max-width: 610px) {
+  .barra {
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: .55rem;
+  }
+
+  .enlaces > * {
+    min-height: 2.65rem;
+  }
+
+  .enlaces a:first-child {
+    padding-left: 0;
+  }
 }

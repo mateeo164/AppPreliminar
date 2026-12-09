@@ -15,7 +15,7 @@ export default defineConfig({
   projects: [
     {
       name: 'Mobile Chrome',
-      use: { ...devices['Pixel 7'] },
+      use: { channel: process.env.PLAYWRIGHT_CHANNEL, ...devices['Pixel 7'] },
     },
   ],
   webServer: {

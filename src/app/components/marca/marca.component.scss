@@ -1,0 +1,15 @@
+.marca {
+  display: inline-flex;
+  gap: .6rem;
+  align-items: center;
+  color: var(--ion-text-color);
+  font-size: .96rem;
+  font-weight: 720;
+  white-space: nowrap;
+}
+
+.simbolo {
+  display: block;
+  width: 1.7rem;
+  height: 1.7rem;
+}

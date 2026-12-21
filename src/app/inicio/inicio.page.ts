@@ -11,7 +11,7 @@ import {
   IonSegmentButton,
 } from '@ionic/angular';
 
-import { cursos } from '../curso';
+import { cursos, puntosPorLeccion } from '../curso';
 import { DatosService } from '../datos.service';
 
 @Component({
@@ -31,9 +31,11 @@ import { DatosService } from '../datos.service';
   ],
 })
 export class InicioPage {
-  private readonly datos = inject(DatosService);
+  readonly datos = inject(DatosService);
   readonly cursos = cursos;
   readonly curso = signal(cursos[0]);
+  readonly puntos = puntosPorLeccion;
+  readonly siguiente = computed(() => this.curso().lecciones.find((l) => !this.datos.completadas().includes(l.id)));
   readonly completados = computed(
     () => this.curso().lecciones.filter((leccion) => this.datos.completadas().includes(leccion.id)).length,
   );

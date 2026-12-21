@@ -50,7 +50,7 @@ ion-button {
   --box-shadow: none;
   min-height: 2.55rem;
   margin: 0;
-  font-size: .9rem;
+  font-size: 0.9rem;
   font-weight: 650;
   letter-spacing: normal;
   text-transform: none;
@@ -89,7 +89,9 @@ ion-toolbar {
   --color: var(--ion-text-color);
 }
 
-button, select, input {
+button,
+select,
+input {
   font: inherit;
 }
 
@@ -102,7 +104,10 @@ input[type='radio'] {
   accent-color: var(--acento);
 }
 
-h1, h2, h3, p {
+h1,
+h2,
+h3,
+p {
   margin: 0;
 }
 
@@ -127,7 +132,8 @@ p {
   line-height: 1.55;
 }
 
-code, pre {
+code,
+pre {
   font-family: var(--mono);
 }
 
@@ -139,12 +145,12 @@ code, pre {
 
 .etiqueta {
   color: var(--tinta-suave);
-  font: .83rem/1.5 var(--mono);
+  font: 0.83rem/1.5 var(--mono);
 }
 
 a.etiqueta {
   color: var(--acento);
-  text-underline-offset: .2em;
+  text-underline-offset: 0.2em;
 }
 
 .muted {
@@ -168,7 +174,202 @@ a.etiqueta {
 
 .terminal pre {
   margin: 0;
-  font-size: .94rem;
+  font-size: 0.94rem;
   line-height: 1.6;
   white-space: pre-wrap;
+}
+
+:root {
+  --ion-font-family: 'Trebuchet MS', system-ui, sans-serif;
+  --ion-background-color: #f6f7ff;
+  --ion-text-color: #242249;
+  --papel: white;
+  --superficie: #eeedff;
+  --tinta-suave: #5b607d;
+  --borde: #dcdef1;
+  --acento: #6040d7;
+  --terminal: #222040;
+  --terminal-texto: #82ffe0;
+  --terminal-suave: #d1cbff;
+}
+:root.ion-palette-dark {
+  --ion-background-color: #141329;
+  --papel: #211f39;
+  --superficie: #302d51;
+  --borde: #464368;
+  --acento: #b9aaff;
+  --tinta-suave: #c3c2df;
+}
+h1,
+h2,
+h3 {
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+ion-button {
+  --border-radius: 15px;
+  --box-shadow: 0 4px 0 color-mix(in srgb, var(--acento), black 28%);
+  min-height: 46px;
+  font-weight: 800;
+  margin-bottom: 5px;
+}
+ion-button[fill='outline'] {
+  --box-shadow: none;
+  --border-width: 2px;
+}
+ion-button:active {
+  transform: translateY(3px);
+  --box-shadow: none;
+}
+ion-input {
+  --border-radius: 14px;
+}
+ion-segment {
+  background: var(--superficie);
+  padding: 5px;
+  border-radius: 17px;
+}
+ion-segment ion-segment-button {
+  --indicator-height: 100%;
+  --indicator-color: var(--papel);
+  --color-checked: var(--acento);
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0;
+}
+ion-segment-button::part(indicator-background) {
+  border-radius: 13px;
+}
+ion-progress-bar {
+  border-radius: 10px;
+  --progress-background: #14ba91;
+}
+.terminal {
+  border-radius: 16px;
+}
+.tarjeta,
+.contenedor :is(.panel-acceso, .vista-curso, .progreso, .campos-ajustes, .vista-previa, .practica, .guia, .mision) {
+  background: var(--papel);
+  border: 2px solid var(--borde);
+  border-radius: 24px;
+  box-shadow: 0 5px 0 var(--borde);
+  overflow: hidden;
+}
+.contenedor :is(.panel-acceso, .campos-ajustes, .mision, .progreso) {
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.contenedor .panel-acceso h2 {
+  font-size: 1.65rem;
+}
+.contenedor .modo-acceso {
+  justify-self: center;
+  font-weight: 750;
+}
+.contenedor .presentacion {
+  background:
+    radial-gradient(circle at 85% 5%, #8466ff 0 15%, transparent 15.2%), linear-gradient(135deg, #6845e4, #4430ae);
+  border-radius: 30px;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  color: white;
+}
+.presentacion .compa {
+  display: block;
+  width: clamp(120px, 20vw, 215px);
+  margin: auto;
+}
+.presentacion .guia {
+  color: var(--ion-text-color);
+  box-shadow: none;
+}
+.presentacion .guia p {
+  background: var(--papel);
+}
+.presentacion .etiqueta {
+  color: #91ffe1;
+  font-weight: bold;
+}
+@media (max-width: 710px) {
+  .acceso .presentacion .terminal {
+    display: none;
+  }
+  .acceso .presentacion .compa {
+    float: right;
+    width: 30%;
+  }
+  .acceso .presentacion h1 {
+    font-size: 1.48rem;
+  }
+}
+
+app-aula {
+  .cabecera-aula {
+    align-items: center;
+    background: #5036bf;
+    color: white;
+    border: 0;
+    border-radius: 23px;
+    padding: 1.3rem;
+  }
+  .saludo {
+    color: white;
+    font-weight: bold;
+  }
+  .lecciones {
+    border: none;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .lecciones li {
+    background: var(--papel);
+    border: 2px solid var(--borde);
+    border-radius: 20px;
+    padding: 1.1rem;
+    align-items: center;
+    box-shadow: 0 4px var(--borde);
+  }
+  .lecciones .mision-activa {
+    border-color: var(--acento);
+    box-shadow: 0 4px var(--acento);
+  }
+  .posicion {
+    display: grid;
+    place-items: center;
+    background: var(--superficie);
+    border-radius: 50%;
+    width: 2.15rem;
+    height: 2.15rem;
+    font-weight: bold;
+  }
+  .mision-activa .posicion,
+  .enlace-mision {
+    background: #58ebbb;
+    color: #133f41;
+    box-shadow: 0 3px #22b28d;
+  }
+  .enlace-mision {
+    text-decoration: none;
+    border-radius: 12px;
+    padding: 0.8rem;
+  }
+  ion-progress-bar {
+    height: 0.8rem;
+  }
+  @media (max-width: 490px) {
+    .lecciones li {
+      grid-template-columns: 2.25rem 1fr;
+    }
+  }
+}
+app-leccion {
+  .practica :is(button, input, video),
+  .tutorial video {
+    border-radius: 12px;
+  }
+  .practica .bloques button,
+  .practica .piezas button {
+    padding: 0.7rem;
+    border: 2px solid var(--borde);
+    box-shadow: 0 3px var(--borde);
+  }
 }

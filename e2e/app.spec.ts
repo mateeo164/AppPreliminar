@@ -254,3 +254,18 @@ test('envía las direcciones desconocidas a la página 404', async ({ page }) =>
   await page.getByRole('link', { name: 'Volver al acceso' }).click();
   await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
 });
+
+test('resuelve los retos y reinicia la ronda', async ({ page }) => {
+  await page.goto('/acceso');
+  await page.getByRole('textbox', { name: 'Usuario' }).fill('Luna');
+  await page.getByLabel('Contraseña', { exact: true }).fill('python123');
+  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await page.getByRole('link', { name: 'Retos', exact: true }).click();
+  for (const respuesta of ['23', '8', 'False', '2']) {
+    await page.getByRole('button', { name: respuesta, exact: true }).click();
+    await page.getByRole('button', { name: /Siguiente|Ver resultado/ }).click();
+  }
+  await expect(page.getByText('4 de 4 aciertos')).toBeVisible();
+  await page.getByRole('button', { name: 'Volver a jugar' }).click();
+  await expect(page.getByText('Pregunta 1 de 4')).toBeVisible();
+});

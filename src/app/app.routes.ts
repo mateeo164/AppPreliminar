@@ -19,6 +19,7 @@ export const routes: Routes = [
     ],
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
     children: [
+      { path: 'retos', loadComponent: () => import('./retos.page').then((m) => m.RetosPage) },
       {
         path: 'inicio',
         loadComponent: () => import('./inicio/inicio.page').then((m) => m.InicioPage),

@@ -34,12 +34,13 @@ ion-router-outlet {
   background: transparent;
   color: var(--tinta-suave);
   text-decoration: none;
-  padding-inline: .8rem;
-  font-size: .9rem;
+  padding-inline: 0.8rem;
+  font-size: 0.9rem;
   cursor: pointer;
 }
 
-.enlaces .activo, .enlaces > *:hover {
+.enlaces .activo,
+.enlaces > *:hover {
   color: var(--ion-text-color);
   border-bottom-color: var(--acento);
 }
@@ -52,7 +53,7 @@ ion-router-outlet {
   .barra {
     flex-wrap: wrap;
     gap: 0;
-    padding-top: .55rem;
+    padding-top: 0.55rem;
   }
 
   .enlaces > * {
@@ -61,5 +62,44 @@ ion-router-outlet {
 
   .enlaces a:first-child {
     padding-left: 0;
+  }
+}
+
+.enlaces {
+  align-items: center;
+  gap: 0.25rem;
+}
+.enlaces > * {
+  min-height: 2.7rem;
+  font-weight: 750;
+  border: 0;
+  border-radius: 14px;
+}
+.enlaces .activo,
+.enlaces > *:hover {
+  background: var(--superficie);
+  color: var(--acento);
+}
+.barra {
+  padding-block: 0.6rem;
+}
+@media (max-width: 650px) {
+  .barra {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-inline: 0.6rem;
+    justify-content: center;
+  }
+  .enlaces {
+    justify-content: space-evenly;
+    gap: 0;
+  }
+  .enlaces > *,
+  .enlaces a:first-child {
+    padding-inline: 1.3vw;
+    font-size: clamp(0.72rem, 3.45vw, 0.9rem);
+  }
+  .enlaces button {
+    margin: 0;
   }
 }

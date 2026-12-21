@@ -255,17 +255,91 @@ test('envía las direcciones desconocidas a la página 404', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
 });
 
-test('resuelve los retos y reinicia la ronda', async ({ page }) => {
+test('desbloquea y repite los retos del mapa, y guarda el progreso por cuenta', async ({ page }) => {
+  const acceder = async (usuario: string, accion: 'Crear cuenta' | 'Entrar') => {
+    await page.getByRole('textbox', { name: 'Usuario' }).fill(usuario);
+    await page.getByLabel('Contraseña', { exact: true }).fill('python123');
+    await page.getByRole('button', { name: accion, exact: true }).click();
+  };
+  const mapa = page.getByRole('link', { name: 'Retos', exact: true });
+  const niveles = page.locator('button.nivel:visible');
+  const superados = page.locator('button.nivel.superado:visible');
+  const reto = page.getByRole('dialog');
+  const tocar = (name: string) => reto.getByRole('button', { name, exact: true }).click();
+  const comprobarContraste = async () => {
+    for (const name of ['5', '23', 'Error']) {
+      const opcion = reto.getByRole('button', { name, exact: true });
+      await expect(opcion).toBeVisible();
+      await expect(opcion).toContainText(name);
+      const contraste = () =>
+        opcion.evaluate((boton) => {
+          // Luminancia relativa sRGB del texto y del fondo del botón.
+          const luminancia = (rgb: string) => {
+            const [r, g, b] = (rgb.match(/\d+/g) ?? []).map((canal) => {
+              const valor = Number(canal) / 255;
+              return valor <= 0.04045 ? valor / 12.92 : ((valor + 0.055) / 1.055) ** 2.4;
+            });
+            return r * 0.2126 + g * 0.7152 + b * 0.0722;
+          };
+          const { color, backgroundColor, opacity } = getComputedStyle(boton);
+          if (opacity !== '1' || !backgroundColor.startsWith('rgb(')) return 0;
+          const texto = luminancia(color);
+          const fondo = luminancia(backgroundColor);
+          return (Math.max(texto, fondo) + 0.05) / (Math.min(texto, fondo) + 0.05);
+        });
+      await expect.poll(contraste, { message: 'Contraste de la opción ' + name }).toBeGreaterThanOrEqual(4.5);
+    }
+  };
+
   await page.goto('/acceso');
-  await page.getByRole('textbox', { name: 'Usuario' }).fill('Luna');
-  await page.getByLabel('Contraseña', { exact: true }).fill('python123');
-  await page.getByRole('button', { name: 'Crear cuenta' }).click();
-  await page.getByRole('link', { name: 'Retos', exact: true }).click();
-  for (const respuesta of ['23', '8', 'False', '2']) {
-    await page.getByRole('button', { name: respuesta, exact: true }).click();
-    await page.getByRole('button', { name: /Siguiente|Ver resultado/ }).click();
+  await acceder('Luna', 'Crear cuenta');
+  await mapa.click();
+  await expect(niveles).toHaveCount(6);
+  await expect(niveles.nth(1)).toBeDisabled();
+  await niveles.nth(1).click({ force: true });
+  await expect(reto).toBeHidden();
+  await niveles.first().click();
+  await comprobarContraste();
+  await tocar('5');
+  await comprobarContraste();
+  await tocar('Reintentar');
+  await tocar('23');
+  await tocar('Volver al mapa');
+  await expect(superados).toHaveCount(1);
+  await expect(niveles.nth(1)).toBeEnabled();
+  await expect(niveles.nth(2)).toBeDisabled();
+
+  await niveles.first().click();
+  await tocar('23');
+  await tocar('Volver al mapa');
+  await expect(superados).toHaveCount(1);
+  for (const respuesta of ['8', 'False', '2', '6', 'Hola Luna']) {
+    await page.getByRole('button', { name: /^Jugar\b/ }).click();
+    await tocar(respuesta);
+    await tocar('Volver al mapa');
   }
-  await expect(page.getByText('4 de 4 aciertos')).toBeVisible();
-  await page.getByRole('button', { name: 'Volver a jugar' }).click();
-  await expect(page.getByText('Pregunta 1 de 4')).toBeVisible();
+  await expect(superados).toHaveCount(6);
+
+  const salir = page.getByRole('button', { name: 'Salir' });
+  await salir.click();
+  await page.getByRole('button', { name: 'Crear otra cuenta' }).click();
+  await acceder('Sol', 'Crear cuenta');
+  await mapa.click();
+  await expect(niveles.nth(1)).toBeDisabled();
+  await expect(superados).toHaveCount(0);
+  await salir.click();
+  await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible();
+  await page.reload();
+  await acceder('Luna', 'Entrar');
+  await page.getByRole('link', { name: 'Ajustes' }).click();
+  await page.getByRole('switch', { name: 'Modo oscuro' }).click();
+  await page.getByRole('button', { name: 'Guardar apariencia' }).click();
+  await expect(page.getByRole('status')).toContainText('Apariencia guardada');
+  await mapa.click();
+  await expect(superados).toHaveCount(6);
+  await niveles.first().click();
+  await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+  await comprobarContraste();
+  await tocar('5');
+  await comprobarContraste();
 });

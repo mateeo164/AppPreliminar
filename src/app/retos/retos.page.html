@@ -1,0 +1,40 @@
+<ion-content>
+  <main>
+    <app-mapa [siguiente]="siguiente()" [superados]="superados()" (elegir)="elegir($event)" />
+    <header>
+      <div class="placa">
+        <img src="assets/img/retos/mapa.png" alt="" />
+        <div>
+          <small>Mapa de retos</small>
+          <h1>Islas de código</h1>
+        </div>
+      </div>
+      <button
+        type="button"
+        class="placa"
+        [attr.aria-label]="'Mis logros, ' + siguiente() + ' de ' + retos.length + ' estrellas'"
+        (click)="panel().abrir()"
+      >
+        <img src="assets/img/retos/estrella.png" alt="" /><span>{{ siguiente() }} / {{ retos.length }}</span
+        ><img class="copa" src="assets/img/retos/copa.png" alt="" />
+      </button>
+    </header>
+    <footer class="placa">
+      <div aria-live="polite">
+        @if (aviso()) {
+          <small>Reto bloqueado</small><strong>{{ aviso() }}</strong>
+        } @else if (retos[siguiente()]; as proximo) {
+          <small>Reto 0{{ siguiente() + 1 }} · {{ proximo.lenguaje }}</small>
+          <strong>{{ proximo.titulo }}</strong>
+        } @else {
+          <small>{{ retos.length }} estrellas</small><strong>¡Mapa completado!</strong>
+        }
+      </div>
+      <button type="button" class="accion" (click)="elegir(siguiente() === retos.length ? 0 : siguiente())">
+        {{ siguiente() === retos.length ? 'Repetir' : 'Jugar' }} <span aria-hidden="true">▶</span>
+      </button>
+    </footer>
+
+    <app-panel-retos />
+  </main>
+</ion-content>

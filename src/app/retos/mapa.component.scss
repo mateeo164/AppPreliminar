@@ -1,0 +1,90 @@
+@use 'sass:list';
+:host {
+  display: grid;
+  place-items: center;
+  container-type: size;
+  background: #38b8de url('/assets/img/retos/mar.png') 0 0 / 300px;
+  image-rendering: pixelated;
+}
+.islas {
+  position: relative;
+  width: min(100%, 223cqh);
+  height: min(100%, 74cqw);
+  background: url('/assets/img/retos/horizontal.png') center / 100% 100%;
+}
+.nivel {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: clamp(46px, min(6.9cqw, 15cqh), 88px);
+  aspect-ratio: 30/28;
+  padding: 0 2px 0.21em 0;
+  color: #263350;
+  background: transparent url('/assets/img/retos/cerrado.png') center / contain no-repeat;
+  font:
+    900 clamp(19px, min(2.3cqw, 5cqh), 32px) / 1 system-ui,
+    sans-serif;
+  cursor: pointer;
+
+  transform-origin: 0 0;
+}
+button:hover {
+  scale: 1.09;
+}
+.nivel:focus-visible {
+  outline: 3px solid #172347;
+}
+
+.actual {
+  background-image: url('/assets/img/retos/activo.png');
+}
+.superado {
+  background-image: url('/assets/img/retos/listo.png');
+}
+img {
+  position: absolute;
+  right: 0;
+  top: -6%;
+  width: 34%;
+}
+.superado img {
+  width: 47%;
+  right: -6%;
+}
+.jugador {
+  width: 72%;
+  right: 16%;
+  top: -59%;
+  animation: flotar 1.6s steps(4) infinite alternate;
+}
+@keyframes flotar {
+  to {
+    transform: translateY(-13%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jugador {
+    animation: none;
+  }
+}
+// Centros del sendero sobre el mapa de 480 × 264.
+@mixin ruta($w, $h, $puntos) {
+  @each $x, $y in $puntos {
+    .nivel:nth-child(#{list.index($puntos, $x $y)}) {
+      left: calc($x / $w * 100%);
+      top: calc($y / $h * 100%);
+    }
+  }
+}
+@include ruta(480, 264, (78 173, 133 119, 213 100, 263 157, 350 132, 392 89));
+@container (aspect-ratio < 1/1) {
+  .islas {
+    width: min(100%, 77cqh);
+    height: min(100%, 179cqw);
+    background-image: url('/assets/img/retos/vertical.png');
+  }
+  .nivel {
+    width: clamp(46px, min(13cqw, 9cqh), 84px);
+    font-size: clamp(19px, 4cqw, 28px);
+  }
+  @include ruta(240, 404, (55 310, 158 282, 179 207, 74 193, 66 111, 157 84));
+}

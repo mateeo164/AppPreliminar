@@ -57,6 +57,8 @@ ion-button {
 }
 
 ion-button[fill='outline'] {
+  --background: transparent;
+  --background-hover: var(--superficie);
   --color: var(--acento);
   --border-color: var(--acento);
   --border-width: 1px;

@@ -7,6 +7,7 @@ import { aplicarPreferencias, preferenciasIniciales, type Preferencias } from '.
 export class DatosService {
   readonly usuario = signal('');
   readonly completadas = signal<string[]>([]);
+  readonly retosSuperados = signal<string[]>([]);
   readonly preferencias = signal<Preferencias>({ ...preferenciasIniciales });
 
   private cuentaId?: number;
@@ -51,6 +52,7 @@ export class DatosService {
     this.cuentaId = undefined;
     this.usuario.set('');
     this.completadas.set([]);
+    this.retosSuperados.set([]);
     this.preferencias.set({ ...preferenciasIniciales });
     aplicarPreferencias(preferenciasIniciales);
   }
@@ -63,6 +65,18 @@ export class DatosService {
     }, true);
     if (this.cuentaId === cuenta) {
       this.completadas.set(completadas);
+    }
+    return nuevo;
+  }
+
+  async superarReto(id: string): Promise<boolean> {
+    const cuenta = this.cuentaActiva();
+    const { nuevo, retos } = await this.consultar((db) => {
+      db.run('INSERT OR IGNORE INTO retos_superados (cuenta_id, reto) VALUES (?, ?)', [cuenta, id]);
+      return { nuevo: db.getRowsModified() === 1, retos: this.leerRetos(db, cuenta) };
+    }, true);
+    if (this.cuentaId === cuenta) {
+      this.retosSuperados.set(retos);
     }
     return nuevo;
   }
@@ -86,15 +100,17 @@ export class DatosService {
   }
 
   private async abrirSesion(id: number, nombre: string) {
-    const { completadas, preferencias } = await this.consultar((db) => {
+    const { completadas, retos, preferencias } = await this.consultar((db) => {
       const fila = db.exec('SELECT valor FROM ajustes WHERE cuenta_id = ?', [id])[0]?.values[0];
       return {
         completadas: this.leerProgreso(db, id),
+        retos: this.leerRetos(db, id),
         preferencias: fila ? (JSON.parse(String(fila[0])) as Preferencias) : { ...preferenciasIniciales },
       };
     });
     this.cuentaId = id;
     this.completadas.set(completadas);
+    this.retosSuperados.set(retos);
     this.preferencias.set(preferencias);
     aplicarPreferencias(preferencias);
     this.usuario.set(nombre);
@@ -107,12 +123,30 @@ export class DatosService {
     );
   }
 
-  private prepararBase(db: Database) {
-    if (db.exec('PRAGMA user_version')[0].values[0][0] === 1) {
-      db.run('PRAGMA foreign_keys = ON');
-      return;
-    }
+  private leerRetos(db: Database, cuenta: number) {
+    const filas = db.exec('SELECT reto FROM retos_superados WHERE cuenta_id = ?', [cuenta])[0]?.values;
+    return filas?.map((fila) => String(fila[0])) ?? [];
+  }
 
+  private prepararBase(db: Database) {
+    const version = Number(db.exec('PRAGMA user_version')[0].values[0][0]);
+    if (version === 0) {
+      this.prepararCuentas(db);
+    }
+    if (version < 2) {
+      db.run(`
+        CREATE TABLE retos_superados (
+          cuenta_id INTEGER NOT NULL REFERENCES cuenta(id),
+          reto TEXT NOT NULL,
+          PRIMARY KEY (cuenta_id, reto)
+        );
+        PRAGMA user_version = 2;
+      `);
+    }
+    db.run('PRAGMA foreign_keys = ON');
+  }
+
+  private prepararCuentas(db: Database) {
     const anterior = db.exec("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'cuenta'").length > 0;
     db.run('BEGIN');
     if (anterior) {
@@ -149,7 +183,7 @@ export class DatosService {
         DROP TABLE cuenta_anterior;
       `);
     }
-    db.run('PRAGMA user_version = 1; COMMIT; PRAGMA foreign_keys = ON');
+    db.run('COMMIT');
   }
 
   private async derivarClave(clave: string, sal: string) {

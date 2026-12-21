@@ -1,0 +1,67 @@
+<dialog #ventana aria-labelledby="titulo" (cancel)="guardando() && $event.preventDefault()">
+  <button class="cerrar" type="button" aria-label="Cerrar" [disabled]="guardando()" (click)="cerrar()">×</button>
+  @if (reto(); as actual) {
+    <small>Reto 0{{ indice() + 1 }} · {{ actual.lenguaje }}</small>
+    <h2 id="titulo">{{ actual.titulo }}</h2>
+    <p>¿Qué se muestra en la consola?</p>
+    <pre class="terminal"><code>{{actual.codigo}}</code></pre>
+    <div class="opciones">
+      @for (opcion of actual.opciones; track opcion) {
+        <button
+          type="button"
+          class="opcion"
+          [class.bien]="respuesta() && opcion === actual.correcta"
+          [class.mal]="respuesta() === opcion && !correcto()"
+          [disabled]="!!respuesta()"
+          (click)="responder(opcion)"
+        >
+          {{ opcion }}
+          @if (respuesta() && (opcion === respuesta() || opcion === actual.correcta)) {
+            <span aria-hidden="true">{{ opcion === actual.correcta ? '✓' : '✕' }}</span>
+          }
+        </button>
+      }
+    </div>
+    <div role="status">
+      @if (respuesta()) {
+        @if (ganado()) {
+          <img src="assets/img/retos/estrella.png" width="38" alt="Estrella ganada" />
+        }
+        <strong>{{ correcto() ? '¡Correcto!' : 'Respuesta correcta: ' + actual.correcta }}</strong>
+        <p>{{ actual.nota }}</p>
+        @if (ganado()) {
+          <b>{{
+            superados().length === cantidad
+              ? '¡Has completado las tres islas!'
+              : 'Desbloqueaste el reto ' + (indice() + 2) + '.'
+          }}</b>
+        }
+        @if (error()) {
+          <p>No se pudo guardar. Vuelve a intentarlo.</p>
+        }
+      }
+    </div>
+    @if (respuesta()) {
+      @if (correcto() && !error()) {
+        <button class="accion" [disabled]="guardando()" (click)="cerrar()">
+          {{ guardando() ? 'Guardando…' : 'Volver al mapa' }}
+        </button>
+      } @else {
+        <button class="accion" (click)="reintentar()">Reintentar</button>
+      }
+    }
+  } @else {
+    <small>Islas de código</small>
+    <h2 id="titulo">Mis logros</h2>
+    <p>
+      {{ superados().length }} de {{ cantidad }} estrellas. Cada reto superado abre el siguiente. Puedes repetir
+      cualquier reto abierto.
+    </p>
+    <h3>Mis cursos · {{ xp() }} XP</h3>
+    @for (curso of cursos(); track curso.id) {
+      <a [routerLink]="['/aula']" [queryParams]="{ curso: curso.id }" (click)="cerrar()"
+        >{{ curso.nombre }} · {{ curso.total }} / {{ curso.lecciones.length }} →</a
+      >
+    }
+  }
+</dialog>

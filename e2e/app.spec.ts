@@ -1,15 +1,75 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { pbkdf2Sync } from 'node:crypto';
 import initSqlJs from 'sql.js';
+
+async function credenciales(page: Page, usuario: string) {
+  await page.getByRole('textbox', { name: 'Usuario', exact: true }).fill(usuario);
+  await page.getByLabel('Contraseña', { exact: true }).fill('python123');
+}
+
+async function crearCuenta(page: Page, usuario: string) {
+  await credenciales(page, usuario);
+  await page.getByLabel('Confirmar contraseña', { exact: true }).fill('python123');
+  await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+}
+
+test('valida las contraseñas y recuerda el perfil de la granja después de editarlo', async ({ page }) => {
+  const apodo = page.getByRole('textbox', { name: 'Apodo', exact: true });
+  const granja = page.getByRole('textbox', { name: 'Nombre de la granja', exact: true });
+  const experiencia = page.getByRole('combobox', { name: 'Experiencia', exact: true });
+  const lenguaje = page.getByRole('combobox', { name: 'Lenguaje inicial', exact: true });
+  const ajustes = page.getByRole('link', { name: 'Ajustes', exact: true });
+
+  await page.goto('/acceso');
+  await credenciales(page, 'Eva');
+  await page.getByLabel('Confirmar contraseña', { exact: true }).fill('otra123');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('alert')).toContainText(/no coinciden/i);
+  await expect(apodo).toBeHidden();
+  await credenciales(page, 'Eva');
+  await page.getByLabel('Confirmar contraseña', { exact: true }).fill('python123');
+  await page.getByRole('button', { name: 'Continuar' }).click();
+  await expect(apodo).toHaveValue('Eva');
+  await expect(granja).toHaveValue('Valle Verde');
+  await apodo.fill('Evi');
+  await granja.fill('El Roble');
+  await experiencia.selectOption({ label: 'Intermedio' });
+  await lenguaje.selectOption('javascript');
+  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'El Roble', level: 1 })).toBeVisible();
+
+  await ajustes.click();
+  await expect(apodo).toHaveValue('Evi');
+  await expect(granja).toHaveValue('El Roble');
+  await expect(experiencia.locator('option:checked')).toHaveText('Intermedio');
+  await expect(lenguaje).toHaveValue('javascript');
+  await apodo.fill('Evita');
+  await granja.fill('Los Pinos');
+  await experiencia.selectOption({ label: 'Avanzado' });
+  await lenguaje.selectOption('python');
+  await page.getByRole('button', { name: 'Guardar perfil' }).click();
+  await expect(page.getByRole('status')).toContainText('Perfil guardado');
+
+  await page.getByRole('button', { name: 'Salir' }).click();
+  await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible();
+  await page.reload();
+  await credenciales(page, 'Eva');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await expect(page.getByRole('heading', { name: 'Los Pinos', level: 1 })).toBeVisible();
+  await ajustes.click();
+  await expect(apodo).toHaveValue('Evita');
+  await expect(granja).toHaveValue('Los Pinos');
+  await expect(experiencia.locator('option:checked')).toHaveText('Avanzado');
+  await expect(lenguaje).toHaveValue('python');
+});
 
 test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entrar', async ({ page }) => {
   await page.goto('/aula/ajustes');
   await expect(page.getByRole('heading', { name: 'Crea tu cuenta' })).toBeVisible();
-  await page.getByRole('textbox', { name: 'Usuario' }).fill('Ana');
-  await page.getByLabel('Contraseña', { exact: true }).fill('python123');
-  await page.getByRole('button', { name: 'Crear cuenta' }).click();
+  await crearCuenta(page, 'Ana');
 
-  await expect(page.getByRole('heading', { name: 'LogicFlow' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Valle Verde', level: 1 })).toBeVisible();
   await page.getByText('Cómo es un ejercicio', { exact: true }).click();
   await expect(page.getByText('Mira el ejemplo y pulsa Practicar.', { exact: false })).toBeVisible();
   const explorar = page.getByRole('region', { name: 'Explora los cursos' });
@@ -22,7 +82,7 @@ test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entra
     .locator('ion-segment-button')
     .filter({ hasText: 'Python' })
     .click();
-  await expect(page.getByText('Hola, Ana', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('Hola, Ana', { exact: true })).toBeVisible();
   await expect(page.getByText('Pendiente del ejercicio anterior')).toHaveCount(2);
   await page.getByRole('link', { name: 'Abrir Mostrar texto' }).click();
   const mision = (titulo: string) =>
@@ -120,7 +180,7 @@ test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entra
     .filter({ hasText: 'JavaScript' })
     .click();
   await expect(page.getByRole('region', { name: 'Ejercicios de JavaScript' })).toBeVisible();
-  await expect(page.getByText('0 XP', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('0 XP', { exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Abrir Escribir en la consola' }).click();
   taller = mision('Escribir en la consola');
   await comprobarVideo('javascript');
@@ -133,15 +193,15 @@ test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entra
   taller = mision('Constantes');
   await comprobarVideo('js-constantes');
   await taller.getByRole('link', { name: '← Mi ruta' }).click();
-  await expect(page.getByText('20 XP', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('20 XP', { exact: true })).toBeVisible();
   await page
     .getByRole('tablist', { name: 'Cursos', exact: true })
     .locator('ion-segment-button')
     .filter({ hasText: 'Python' })
     .click();
-  await expect(page.getByText('60 XP', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('60 XP', { exact: true })).toBeVisible();
 
-  await page.getByRole('link', { name: 'Ajustes' }).click();
+  await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
   await page.getByRole('switch', { name: 'Modo oscuro' }).click();
   await page.getByRole('radio', { name: 'Violeta' }).check();
   await page.getByLabel('Tipo de letra').selectOption('1');
@@ -158,15 +218,15 @@ test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entra
   await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible();
   await expect(page).toHaveTitle('LogicFlow');
   await page.getByRole('button', { name: 'Crear otra cuenta' }).click();
-  await page.getByRole('textbox', { name: 'Usuario' }).fill('ana');
-  await page.getByLabel('Contraseña', { exact: true }).fill('python123');
-  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await crearCuenta(page, 'ana');
   await expect(page.getByRole('alert')).toContainText('ya está registrado');
-  await page.getByRole('textbox', { name: 'Usuario' }).fill('Bruno');
-  await page.getByRole('button', { name: 'Crear cuenta', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Usuario', exact: true })).toHaveValue('ana');
+  await expect(page.getByLabel('Contraseña', { exact: true })).toHaveValue('');
+  await expect(page.getByLabel('Confirmar contraseña', { exact: true })).toHaveValue('');
+  await crearCuenta(page, 'Bruno');
   await page.getByRole('link', { name: 'Ir al curso de Python' }).click();
-  await expect(page.getByText('Hola, Bruno', { exact: true })).toBeVisible();
-  await expect(page.getByText('0 XP', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('Hola, Bruno', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('0 XP', { exact: true })).toBeVisible();
   await expect(page.locator('html')).not.toHaveClass(/ion-palette-dark/);
   await expect(page.locator('html')).toHaveCSS('font-size', '16px');
   await page.getByRole('button', { name: 'Salir' }).click();
@@ -179,7 +239,7 @@ test('crea una cuenta, resuelve un reto y recupera sus cambios al volver a entra
   await page.getByLabel('Contraseña', { exact: true }).fill('python123');
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.getByRole('link', { name: 'Ir al curso de Python' }).click();
-  await expect(page.getByText('60 XP', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('60 XP', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
   await expect(page.locator('html')).toHaveCSS('font-size', '17px');
   await expect(page.locator('html')).toHaveCSS('--acento', '#c9afff');
@@ -240,7 +300,7 @@ test('migra la cuenta anterior con sus ajustes y progreso', async ({ page }) => 
   await page.getByLabel('Contraseña', { exact: true }).fill(clave);
   await page.getByRole('button', { name: 'Entrar' }).click();
   await page.getByRole('link', { name: 'Ir al curso de Python' }).click();
-  await expect(page.getByText('20 XP', { exact: true })).toBeVisible();
+  await expect(page.getByRole('complementary').getByText('20 XP', { exact: true })).toBeVisible();
   await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
   await expect(page.locator('html')).toHaveCSS('font-size', '18px');
 });
@@ -256,11 +316,6 @@ test('envía las direcciones desconocidas a la página 404', async ({ page }) =>
 });
 
 test('desbloquea y repite los retos del mapa, y guarda el progreso por cuenta', async ({ page }) => {
-  const acceder = async (usuario: string, accion: 'Crear cuenta' | 'Entrar') => {
-    await page.getByRole('textbox', { name: 'Usuario' }).fill(usuario);
-    await page.getByLabel('Contraseña', { exact: true }).fill('python123');
-    await page.getByRole('button', { name: accion, exact: true }).click();
-  };
   const mapa = page.getByRole('link', { name: 'Retos', exact: true });
   const niveles = page.locator('button.nivel:visible');
   const superados = page.locator('button.nivel.superado:visible');
@@ -292,7 +347,7 @@ test('desbloquea y repite los retos del mapa, y guarda el progreso por cuenta', 
   };
 
   await page.goto('/acceso');
-  await acceder('Luna', 'Crear cuenta');
+  await crearCuenta(page, 'Luna');
   await mapa.click();
   await expect(niveles).toHaveCount(6);
   await expect(niveles.nth(1)).toBeDisabled();
@@ -323,15 +378,16 @@ test('desbloquea y repite los retos del mapa, y guarda el progreso por cuenta', 
   const salir = page.getByRole('button', { name: 'Salir' });
   await salir.click();
   await page.getByRole('button', { name: 'Crear otra cuenta' }).click();
-  await acceder('Sol', 'Crear cuenta');
+  await crearCuenta(page, 'Sol');
   await mapa.click();
   await expect(niveles.nth(1)).toBeDisabled();
   await expect(superados).toHaveCount(0);
   await salir.click();
   await expect(page.getByRole('heading', { name: 'Inicia sesión' })).toBeVisible();
   await page.reload();
-  await acceder('Luna', 'Entrar');
-  await page.getByRole('link', { name: 'Ajustes' }).click();
+  await credenciales(page, 'Luna');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.getByRole('link', { name: 'Ajustes', exact: true }).click();
   await page.getByRole('switch', { name: 'Modo oscuro' }).click();
   await page.getByRole('button', { name: 'Guardar apariencia' }).click();
   await expect(page.getByRole('status')).toContainText('Apariencia guardada');
@@ -342,4 +398,24 @@ test('desbloquea y repite los retos del mapa, y guarda el progreso por cuenta', 
   await comprobarContraste();
   await tocar('5');
   await comprobarContraste();
+});
+
+test('cultiva desde el mapa de inicio y reinicia la parcela', async ({ page }) => {
+  await page.goto('/acceso');
+  await crearCuenta(page, 'Flor');
+  await page.getByRole('link', { name: 'Entrar a mi parcela' }).click();
+  const editor = page.getByRole('textbox', { name: 'Tu programa', exact: true });
+  const ejecutar = page.getByRole('button', { name: 'Ejecutar', exact: true });
+  const mensaje = page.getByRole('status');
+  await editor.fill('regar()');
+  await ejecutar.click();
+  await expect(mensaje).toContainText('Siembra antes de regar');
+  await editor.fill('sembrar()\nregar()');
+  await page.getByRole('button', { name: 'cosechar()', exact: true }).click();
+  await ejecutar.click();
+  await expect(mensaje).toContainText('¡Cesta llena!');
+  await expect(page.getByRole('img', { name: 'Cesta llena' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reiniciar' }).click();
+  await expect(editor).toHaveValue('');
+  await expect(page.getByRole('img', { name: 'Parcela vacía' })).toBeVisible();
 });

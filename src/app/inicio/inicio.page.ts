@@ -1,15 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import {
-  IonAccordion,
-  IonAccordionGroup,
-  IonButton,
-  IonContent,
-  IonItem,
-  IonLabel,
-  IonSegment,
-  IonSegmentButton,
-} from '@ionic/angular';
+import { IonButton, IonContent, IonSegment, IonSegmentButton } from '@ionic/angular';
 
 import { cursos, puntosPorLeccion } from '../curso';
 import { DatosService } from '../datos.service';
@@ -18,17 +9,7 @@ import { DatosService } from '../datos.service';
   selector: 'app-inicio',
   templateUrl: './inicio.page.html',
   styleUrls: ['./inicio.page.scss'],
-  imports: [
-    IonAccordion,
-    IonAccordionGroup,
-    IonButton,
-    IonContent,
-    IonItem,
-    IonLabel,
-    IonSegment,
-    IonSegmentButton,
-    RouterLink,
-  ],
+  imports: [IonButton, IonContent, IonSegment, IonSegmentButton, RouterLink],
 })
 export class InicioPage {
   readonly datos = inject(DatosService);
@@ -40,6 +21,9 @@ export class InicioPage {
     () => this.curso().lecciones.filter((leccion) => this.datos.completadas().includes(leccion.id)).length,
   );
 
+  ionViewWillEnter(): void {
+    this.seleccionar(this.datos.perfil().lenguaje);
+  }
   seleccionar(valor: string | number | undefined): void {
     const curso = this.cursos.find((opcion) => opcion.id === valor);
     if (curso) {

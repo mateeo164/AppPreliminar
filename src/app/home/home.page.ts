@@ -12,6 +12,13 @@ import { DatosService } from '../datos.service';
   imports: [IonHeader, IonRouterOutlet, IonToolbar, RouterLink, RouterLinkActive, MarcaComponent],
 })
 export class HomePage {
+  readonly menu = [
+    { nombre: 'Inicio', ruta: '/aula/inicio', icono: 'granja/inicio' },
+    { nombre: 'Mi ruta', ruta: '/aula', icono: 'retos/mapa' },
+    { nombre: 'Parcela', ruta: '/aula/parcela', icono: 'granja/parcela' },
+    { nombre: 'Retos', ruta: '/aula/retos', icono: 'retos/estrella' },
+    { nombre: 'Ajustes', ruta: '/aula/ajustes', icono: 'granja/ajustes' },
+  ];
   private readonly datos = inject(DatosService);
   private readonly router = inject(Router);
 

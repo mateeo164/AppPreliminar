@@ -1,75 +1,77 @@
-.taller > a {
-  display: inline-block;
-  margin-bottom: 1rem;
+h1 {
+  font-size: 1.45rem;
 }
 
 .estacion {
   display: grid;
-  grid-template-columns: minmax(13rem, .72fr) minmax(0, 1.55fr);
+  grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.55fr);
   align-items: start;
   gap: clamp(1.15rem, 4vw, 2.5rem);
 }
 
-.mision > * + *, .ejemplo > * + * {
-  margin-top: .65rem;
+.mision > * + *,
+.ejemplo > * + * {
+  margin-top: 0.65rem;
 }
 
-.titulo-reto {
-  margin-bottom: 1rem;
-}
-
-.ejemplo summary, .enlace-pista, .acciones button {
+.ejemplo summary,
+.enlace-pista,
+.acciones button {
   color: var(--acento);
-  cursor: pointer;
 }
 
-.enlace-pista, .acciones button {
+.enlace-pista,
+.acciones button {
   border: 0;
-  padding: .55rem;
+  padding: 0.55rem;
   background: transparent;
   text-decoration: underline;
 }
 
 .practica {
-  min-width: 0;
-  border: 1px solid var(--borde);
-  background: var(--papel);
+  padding: 0;
+  overflow: hidden;
 }
 
-.barra-actividad, .acciones {
+.barra-actividad,
+.acciones {
   background: var(--superficie);
-  padding: .65rem .8rem;
-  font-size: .96rem;
+  padding: 0.65rem 0.8rem;
+  font-size: 0.96rem;
 }
 
 .barra-actividad {
   border-bottom: 1px solid var(--borde);
 }
 
-.piezas, .bloques, .acciones, .valor {
+.piezas,
+.bloques,
+.acciones,
+.valor {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: .5rem;
+  gap: 0.5rem;
 }
 
-.piezas, .bloques, .valor, .codigo, .retorno {
-  padding: .8rem;
+.piezas,
+.bloques,
+.valor,
+.codigo,
+.retorno {
+  padding: 0.8rem;
 }
 
-.piezas button, .bloques button {
-  min-height: 2.5rem;
-  padding: .5rem .65rem;
-  border: 1px solid var(--borde);
-  border-radius: 3px;
-  background: var(--papel);
-  color: var(--ion-text-color);
-  cursor: pointer;
+.piezas button,
+.bloques button {
+  padding: 0.5rem 0.65rem 0.65rem;
+  min-width: 0;
+  font-weight: 600;
 }
 
-.piezas button:disabled, .acciones button:disabled {
-  opacity: .6;
-  cursor: default;
+.piezas button:disabled,
+.acciones button:disabled {
+  opacity: 0.6;
 }
 
 .codigo {
@@ -87,12 +89,8 @@
   text-decoration: underline;
 }
 
-.acciones {
-  border-top: 1px solid var(--borde);
-}
-
 .pasos {
-  padding-inline: 2.3rem .8rem;
+  padding-inline: 2.3rem 0.8rem;
 }
 
 .valor {
@@ -100,8 +98,9 @@
   border-bottom: 1px solid var(--borde);
 }
 
-.valor span, .salida span {
-  font: .85rem var(--mono);
+.valor span,
+.salida span {
+  font: 0.85rem var(--mono);
 }
 
 .bloques {
@@ -123,13 +122,13 @@
   padding: 0;
 }
 
-.retorno ion-button, .nivel-completado {
-  margin-top: .45rem;
+.retorno ion-button,
+.nivel-completado {
+  margin-top: 0.45rem;
 }
 
 .nivel-completado {
   color: var(--acento);
-  font-weight: 650;
 }
 
 @media (max-width: 730px) {
@@ -141,33 +140,24 @@
 .linea-print {
   display: flex;
   align-items: center;
-  gap: .3rem;
-  padding: .8rem;
-}
-
-.linea-print input {
-  width: min(100%, 17rem);
-  min-width: 0;
-  padding: .55rem;
-  border: 1px solid var(--borde);
-  border-radius: 3px;
-  background: var(--papel);
-  color: var(--ion-text-color);
-  font-family: var(--mono);
+  gap: 0.3rem;
+  padding: 0.8rem;
 }
 
 .tutorial {
   width: min(100%, 46rem);
+  margin: auto;
 }
 
-.tutorial video {
+video {
+  border-radius: 10px;
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: .85rem;
+  margin-bottom: 0.85rem;
   background: var(--terminal);
 }
 
 .ver-tutorial {
-  margin-bottom: .7rem;
+  margin-bottom: 0.7rem;
 }

@@ -1,58 +1,83 @@
-<ion-content>
-  <main class="contenedor ajustes">
-    <h1>Apariencia</h1>
-    <div class="panel-ajustes">
-      <section id="controles-apariencia" class="campos-ajustes" aria-label="Controles de apariencia">
-        <div class="fila-ajuste">
-          <ion-toggle [checked]="borrador().oscuro" [disabled]="guardando()">Modo oscuro</ion-toggle>
-        </div>
-        <fieldset class="fila-ajuste" [disabled]="guardando()">
-          <legend>Color de acento</legend>
-          <div class="colores">
-            @for (color of colores; track color.nombre; let i = $index) {
-              <label>
-                <input type="radio" name="color" [value]="i" [checked]="borrador().color === i" />
-                {{ color.nombre }}
-              </label>
-            }
+<ion-content
+  ><main class="contenedor">
+    <header class="placa-juego titulo-juego">
+      <img class="pixel" src="assets/img/granja/ajustes.png" alt="" />
+      <h1>Ajustes</h1>
+    </header>
+    <div class="dos-columnas">
+      <section class="panel" aria-labelledby="perfil">
+        <div class="titulo">
+          <img class="pixel" src="assets/img/retos/flow.png" alt="" />
+          <div>
+            <h2 id="perfil">Perfil</h2>
+            <p class="muted">{{ datos.usuario() }}</p>
           </div>
-        </fieldset>
-        <div class="fila-ajuste">
-          <label for="fuente">Tipo de letra</label>
-          <select id="fuente" name="fuente" [value]="borrador().fuente" [disabled]="guardando()">
-            @for (fuente of fuentes; track fuente.nombre; let i = $index) {
-              <option [value]="i">{{ fuente.nombre }}</option>
-            }
-          </select>
         </div>
-        <div class="fila-ajuste">
-          <ion-range
-            [min]="14"
-            [max]="20"
-            [step]="1"
-            [value]="borrador().tamano"
-            [pin]="true"
-            [disabled]="guardando()"
-            labelPlacement="stacked"
-            [label]="'Tamaño del texto · ' + borrador().tamano + ' px'"
-          />
-        </div>
-        <div class="guardar">
-          <ion-button (click)="guardar()" [disabled]="guardando()"> Guardar apariencia </ion-button>
+        <app-campos-perfil [perfil]="perfil" />
+        <ion-button expand="block" (click)="guardar('perfil')" [disabled]="guardando()">Guardar perfil</ion-button>
+        @if (destino === 'perfil') {
           <p role="status" class="aviso">{{ mensaje() }}</p>
-        </div>
+        }
       </section>
-      <section class="vista-previa" id="vista-previa" aria-labelledby="titulo-previa">
-        <p class="etiqueta">Vista previa</p>
-        <div class="muestra">
-          <h2 id="titulo-previa">Ejemplo</h2>
-          <p class="muted">Este texto usa la letra y el tamaño seleccionados.</p>
-          <div class="terminal">
-            <pre><code>print("Hola, Python")</code></pre>
-          </div>
+      <section class="panel" aria-label="Controles de apariencia">
+        <div class="titulo">
+          <img class="pixel" src="assets/img/granja/arbol.png" alt="" />
+          <h2>Apariencia</h2>
         </div>
+        <ion-toggle
+          [checked]="borrador().oscuro"
+          (ionChange)="previsualizar({ oscuro: $event.detail.checked })"
+          [disabled]="guardando()"
+          >Modo oscuro</ion-toggle
+        >
+        <fieldset [disabled]="guardando()">
+          <legend>Color de acento</legend>
+          @for (color of colores; track color.nombre; let i = $index) {
+            <label
+              ><input
+                type="radio"
+                name="color"
+                [value]="i"
+                [checked]="borrador().color === i"
+                (change)="previsualizar({ color: i })"
+              />{{ color.nombre }}</label
+            >
+          }
+        </fieldset>
+        <label class="campo"
+          >Tipo de letra
+          <select
+            #fuente
+            [value]="borrador().fuente"
+            [disabled]="guardando()"
+            (change)="previsualizar({ fuente: +fuente.value })"
+          >
+            @for (opcion of fuentes; track opcion.nombre; let i = $index) {
+              <option [value]="i">{{ opcion.nombre }}</option>
+            }
+          </select></label
+        >
+        <ion-range
+          [min]="14"
+          [max]="20"
+          [step]="1"
+          [value]="borrador().tamano"
+          [pin]="true"
+          [disabled]="guardando()"
+          labelPlacement="stacked"
+          [label]="'Tamaño del texto · ' + borrador().tamano + ' px'"
+          (ionInput)="previsualizar({ tamano: +$event.detail.value })"
+        />
+        <p class="muestra">Vista previa · {{ perfil.granja }}</p>
+        <ion-button expand="block" (click)="guardar('apariencia')" [disabled]="guardando()"
+          >Guardar apariencia</ion-button
+        >
+        @if (destino === 'apariencia') {
+          <p role="status" class="aviso">{{ mensaje() }}</p>
+        }
       </section>
     </div>
-    <footer class="creditos muted">Créditos: Mateo Almeida y Jonathan Cunguan</footer>
-  </main>
-</ion-content>
+
+    <footer>Créditos · Mateo Almeida y Jonathan Cunguan</footer>
+  </main></ion-content
+>

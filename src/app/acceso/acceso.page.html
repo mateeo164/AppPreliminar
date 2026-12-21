@@ -1,63 +1,79 @@
 <ion-content>
-  <main class="contenedor acceso">
-    <header class="cabecera-acceso"><app-marca /></header>
-    <div class="acceso-cuerpo">
-      <section class="presentacion">
-        <img class="compa" src="assets/img/flow.svg" alt="" /><span class="etiqueta">PYTHON + JAVASCRIPT</span>
-        <h1>Aprende a programar jugando</h1>
-        <p>Resuelve retos cortos, gana XP y desbloquea nuevas lecciones.</p>
-
-        <div class="terminal">
-          <span class="archivo">ejemplo.py</span>
-          <pre><code>print(2 + 3)</code></pre>
-          <pre class="salida">5</pre>
-        </div>
-      </section>
-      <section class="panel-acceso" aria-labelledby="titulo-acceso">
-        @if (listo()) {
-          <form class="form-acceso" (ngSubmit)="enviar()">
-            <h2 id="titulo-acceso">{{ registrando() ? 'Crea tu cuenta' : 'Inicia sesión' }}</h2>
+  <main>
+    <header>
+      <app-marca />
+      <p>Aprende a programar en tu granja</p>
+    </header>
+    <section class="panel" aria-labelledby="titulo-acceso">
+      @if (listo()) {
+        <form (ngSubmit)="enviar()">
+          <div class="titulo">
+            <img
+              class="pixel"
+              [src]="personalizar ? 'assets/img/granja/inicio.png' : 'assets/img/granja/cesta.png'"
+              alt=""
+            />
+            <div>
+              <p class="etiqueta">
+                {{ registrando() ? (personalizar ? 'Paso 2 de 2 · Perfil' : 'Paso 1 de 2 · Acceso') : 'Tu partida' }}
+              </p>
+              <h1 id="titulo-acceso">
+                {{ personalizar ? 'Tu granja' : registrando() ? 'Crea tu cuenta' : 'Inicia sesión' }}
+              </h1>
+            </div>
+          </div>
+          @if (personalizar) {
+            <app-campos-perfil [perfil]="perfil" />
+          } @else {
+            <label class="campo"
+              >Usuario<input
+                name="nombre"
+                autocomplete="username"
+                autocapitalize="none"
+                maxlength="32"
+                [(ngModel)]="nombre"
+                required
+            /></label>
+            <label class="campo"
+              >Contraseña<input
+                name="clave"
+                [type]="visible ? 'text' : 'password'"
+                [autocomplete]="registrando() ? 'new-password' : 'current-password'"
+                maxlength="128"
+                [(ngModel)]="clave"
+                [placeholder]="registrando() ? 'Mínimo 8 caracteres' : ''"
+                required
+            /></label>
             @if (registrando()) {
-              <p class="muted">La contraseña debe tener al menos 6 caracteres.</p>
+              <label class="campo"
+                >Confirmar contraseña<input
+                  name="confirmacion"
+                  [type]="visible ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  maxlength="128"
+                  [(ngModel)]="confirmacion"
+                  required
+              /></label>
             }
-            <ion-input
-              name="nombre"
-              label="Usuario"
-              labelPlacement="stacked"
-              fill="outline"
-              autocomplete="username"
-              [maxlength]="32"
-              [(ngModel)]="nombre"
-              required
-            />
-            <ion-input
-              name="clave"
-              label="Contraseña"
-              labelPlacement="stacked"
-              fill="outline"
-              type="password"
-              [autocomplete]="registrando() ? 'new-password' : 'current-password'"
-              [maxlength]="128"
-              [(ngModel)]="clave"
-              required
-            />
-            <ion-button expand="block" type="submit" [disabled]="ocupado()">
-              {{ registrando() ? 'Crear cuenta' : 'Entrar' }}
-            </ion-button>
-            <button type="button" class="modo-acceso" (click)="cambiarModo()" [disabled]="ocupado()">
-              {{ registrando() ? 'Ya tengo cuenta' : 'Crear otra cuenta' }}
-            </button>
-          </form>
-        } @else {
-          <h2 id="titulo-acceso">Acceso</h2>
-          @if (!mensaje()) {
-            <p role="status">Cargando acceso…</p>
+            <label class="mostrar"
+              ><input type="checkbox" name="visible" [(ngModel)]="visible" /> Mostrar contraseña</label
+            >
           }
-        }
-        @if (mensaje()) {
-          <p class="aviso" role="alert">{{ mensaje() }}</p>
-        }
-      </section>
-    </div>
+          @if (mensaje()) {
+            <p class="aviso" role="alert">{{ mensaje() }}</p>
+          }
+          <button class="primario" type="submit" [disabled]="ocupado()">
+            {{ ocupado() ? 'Un momento…' : personalizar ? 'Crear cuenta' : registrando() ? 'Continuar' : 'Entrar' }}
+          </button>
+          <button type="button" class="modo" [disabled]="ocupado()" (click)="cambiarModo()">
+            {{ personalizar ? 'Volver' : registrando() ? 'Ya tengo cuenta' : 'Crear otra cuenta' }}
+          </button>
+        </form>
+        <p class="muted">La cuenta y el progreso se guardan en este navegador.</p>
+      } @else {
+        <h1 id="titulo-acceso">Acceso</h1>
+        <p role="status">{{ mensaje() || 'Cargando…' }}</p>
+      }
+    </section>
   </main>
 </ion-content>

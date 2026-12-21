@@ -1,0 +1,90 @@
+.parcela {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 1.25rem;
+}
+
+.cultivo,
+.editor {
+  display: grid;
+  gap: 0.9rem;
+}
+
+h1 {
+  margin-block: 0.2rem 0.5rem;
+}
+
+img {
+  width: 100%;
+  height: auto;
+  border: 3px solid #202e4c;
+  border-radius: 12px;
+  image-rendering: pixelated;
+}
+
+.marcador {
+  font-weight: 850;
+  text-align: center;
+  color: var(--acento);
+}
+
+.ordenes,
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.ordenes button {
+  padding-inline: 0.55rem;
+  font-size: 0.88rem;
+  flex: 1;
+}
+
+textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.8rem 1rem;
+  color: #8bffe6;
+  background: #202e4c;
+  border: 3px solid #111b31;
+  border-radius: 12px;
+  font: 1rem/1.6 var(--mono);
+  resize: vertical;
+}
+
+textarea::placeholder {
+  color: #c4cbe0;
+}
+.mensaje {
+  min-height: 3em;
+  font-weight: 700;
+}
+
+@media (max-width: 780px) {
+  .parcela {
+    grid-template-columns: 100%;
+  }
+  .cultivo {
+    grid-template-columns: 1fr 40%;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .cultivo div {
+    grid-row: span 2;
+  }
+  h1 {
+    font-size: 1.5rem;
+  }
+  .marcador {
+    font-size: 0.85rem;
+  }
+  .editor {
+    gap: 0.7rem;
+  }
+  textarea {
+    height: 7.5rem;
+  }
+}

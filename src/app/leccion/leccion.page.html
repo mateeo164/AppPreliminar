@@ -1,12 +1,20 @@
 <ion-content>
   <main class="contenedor taller">
-    <a routerLink="/aula" [queryParams]="{ curso: curso()?.id }" class="etiqueta">← Mi ruta</a>
     @if (leccion(); as actual) {
       @let actividad = actual.actividad;
-      <h1 class="titulo-reto">{{ actual.titulo }}</h1>
+      <header class="placa-juego titulo-juego">
+        <img src="assets/img/granja/molino.png" width="32" alt="" class="pixel" /><a
+          routerLink="/aula"
+          [queryParams]="{ curso: curso()?.id }"
+          class="etiqueta"
+          >← Mi ruta</a
+        >
+
+        <h1 class="titulo-reto">{{ actual.titulo }}</h1>
+      </header>
       @if (!practicando()) {
         @let archivo = actual.tutorial.archivo ?? actual.id;
-        <section class="tutorial" aria-label="Tutorial">
+        <section class="panel tutorial" aria-label="Tutorial">
           <video
             #reproductor
             [attr.aria-label]="'Tutorial de ' + actual.titulo"
@@ -22,9 +30,9 @@
           <ion-button (click)="abrirPractica()">Practicar</ion-button>
         </section>
       } @else {
-        <button type="button" class="enlace-pista ver-tutorial" (click)="volverAlTutorial()">Ver tutorial</button>
+        <button type="button" class="secundario ver-tutorial" (click)="volverAlTutorial()">Ver tutorial</button>
         <div class="estacion">
-          <section class="mision" aria-label="Instrucción">
+          <section class="panel mision" aria-label="Instrucción">
             <h2>Instrucción</h2>
             <p>{{ actual.objetivo }}</p>
             @if (actual.ejemplo; as ejemplo) {
@@ -46,7 +54,7 @@
             </button>
             <p [id]="'pista-' + actual.id" [hidden]="!mostrarPista()">{{ actual.pista }}</p>
           </section>
-          <section class="practica" aria-label="Actividad">
+          <section class="panel practica" aria-label="Actividad">
             <h2 class="barra-actividad">Práctica</h2>
             @if (actividad.tipo === 'texto') {
               <h2 class="barra-actividad"><label for="texto-print">Completa la línea</label></h2>
@@ -75,7 +83,12 @@
               <h2 class="barra-actividad">Piezas</h2>
               <div class="piezas">
                 @for (pieza of actividad.piezas; track pieza; let i = $index) {
-                  <button type="button" [disabled]="guardando() || piezas().includes(i)" (click)="agregarPieza(i)">
+                  <button
+                    type="button"
+                    class="secundario"
+                    [disabled]="guardando() || piezas().includes(i)"
+                    (click)="agregarPieza(i)"
+                  >
                     <code>{{ pieza }}</code>
                   </button>
                 }
@@ -116,6 +129,7 @@
               <div class="bloques">
                 <button
                   type="button"
+                  class="secundario"
                   aria-label="Bloque if"
                   (click)="elegirBloque('if')"
                   [disabled]="!!salida()"
@@ -125,6 +139,7 @@
                 </button>
                 <button
                   type="button"
+                  class="secundario"
                   aria-label="Bloque else"
                   (click)="elegirBloque('else')"
                   [disabled]="!!salida()"

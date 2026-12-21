@@ -1,64 +1,67 @@
 <ion-content>
-  <main class="contenedor inicio">
-    <section class="presentacion" aria-labelledby="titulo-inicio">
-      <img class="compa" src="assets/img/flow.svg" alt="" /><span class="etiqueta"
-        >TU AULA · {{ datos.completadas().length * puntos }} XP</span
-      >
-      <h1 id="titulo-inicio">LogicFlow</h1>
-      <p>
-        Practica programación con ejercicios de Python y JavaScript. Cada uno empieza con un video corto y termina con
-        una actividad.
-      </p>
-      @if (siguiente(); as paso) {
-        <ion-button
-          style="margin-top: 1rem; --background: #65efc5; --color: #192841"
-          [routerLink]="['/aula/leccion', paso.id]"
-          >Continuar · {{ paso.titulo }}</ion-button
-        >
-      } @else {
-        <ion-button routerLink="/aula/retos">Practicar retos</ion-button>
-      }
-      <ion-accordion-group class="guia">
-        <ion-accordion value="ejercicio">
-          <ion-item slot="header"><ion-label>Cómo es un ejercicio</ion-label></ion-item>
-          <p slot="content">
-            Mira el ejemplo y pulsa Practicar. Según el tema, tendrás que completar código, ordenar instrucciones o
-            seguir una condición.
-          </p>
-        </ion-accordion>
-        <ion-accordion value="progreso">
-          <ion-item slot="header"><ion-label>Cómo se guarda el progreso</ion-label></ion-item>
-          <p slot="content">
-            Cada ejercicio resuelto suma 20 XP y abre el siguiente. El progreso se guarda en tu cuenta en este
-            navegador.
-          </p>
-        </ion-accordion>
-      </ion-accordion-group>
-    </section>
-
-    <section class="explorar" aria-labelledby="titulo-explorar">
-      <h2 id="titulo-explorar">Explora los cursos</h2>
-      <ion-segment aria-label="Vista de cursos" [value]="curso().id" (ionChange)="seleccionar($event.detail.value)">
-        @for (opcion of cursos; track opcion.id) {
-          <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
-        }
-      </ion-segment>
-
-      <div class="vista-curso" aria-live="polite">
-        <img [src]="'assets/img/' + curso().id + '.png'" alt="" width="960" height="540" />
-        <div class="detalle-curso">
-          <h3>{{ curso().nombre }}</h3>
-          <p class="muted">{{ completados() }} de {{ curso().lecciones.length }} ejercicios completados</p>
-          <ul>
-            @for (leccion of curso().lecciones; track leccion.id) {
-              <li>{{ leccion.titulo }}</li>
-            }
-          </ul>
-          <ion-button [routerLink]="['/aula']" [queryParams]="{ curso: curso().id }">
-            Ir al curso de {{ curso().nombre }}
-          </ion-button>
+  <main>
+    <section class="valle" aria-label="Mapa de la granja">
+      <header>
+        <div class="placa-juego identidad">
+          <p class="etiqueta">Hola, {{ datos.perfil().alias }}</p>
+          <h1>{{ datos.perfil().granja }}</h1>
         </div>
+        <div class="placa-juego puntos">
+          <img class="pixel" src="assets/img/retos/estrella.png" alt="Estrellas" />{{ datos.retosSuperados().length }}
+          <span>{{ datos.completadas().length * puntos }} XP</span>
+        </div>
+      </header>
+      <div class="escena">
+        <a routerLink="/aula" class="placa-juego ruta" aria-label="Mi ruta de aprendizaje">Mi ruta</a>
+        <a routerLink="/aula/retos" class="placa-juego retos" aria-label="Retos de las islas">Retos</a>
+        <a routerLink="/aula/parcela" class="primario huerto" aria-label="Entrar a mi parcela"
+          ><img class="pixel" src="assets/img/granja/parcela.png" alt="" />Mi parcela</a
+        >
+        <img class="pixel robot" src="assets/img/retos/flow.png" alt="" />
       </div>
     </section>
-  </main>
-</ion-content>
+    <div class="contenedor dos-columnas">
+      <section class="panel explorar" aria-labelledby="cursos">
+        <h2 id="cursos">
+          <img src="assets/img/granja/cultivo.png" class="pixel" width="32" alt="" />Explora los cursos
+        </h2>
+        <ion-segment aria-label="Vista de cursos" [value]="curso().id" (ionChange)="seleccionar($event.detail.value)">
+          @for (opcion of cursos; track opcion.id) {
+            <ion-segment-button [value]="opcion.id">{{ opcion.nombre }}</ion-segment-button>
+          }
+        </ion-segment>
+        <p class="muted">{{ completados() }} de {{ curso().lecciones.length }} ejercicios completados</p>
+        <ul>
+          @for (leccion of curso().lecciones; track leccion.id) {
+            <li>{{ leccion.titulo }}</li>
+          }
+        </ul>
+        <a [routerLink]="['/aula']" [queryParams]="{ curso: curso().id }">Ir al curso de {{ curso().nombre }}</a>
+      </section>
+      <section class="panel guia">
+        <p class="etiqueta">{{ curso().nombre }} · {{ datos.perfil().nivel }}</p>
+        @if (siguiente(); as paso) {
+          <h2>{{ paso.titulo }}</h2>
+          <p>{{ paso.resumen }}</p>
+          <ion-button [routerLink]="['/aula/leccion', paso.id]"
+            >{{ completados() ? 'Continuar' : 'Empezar' }} lección</ion-button
+          >
+        } @else {
+          <h2>¡Curso completado!</h2>
+          <ion-button routerLink="/aula/retos">Practicar retos</ion-button>
+        }
+        <details>
+          <summary>Cómo es un ejercicio</summary>
+          <p>Mira el ejemplo y pulsa Practicar. Completa código, ordena instrucciones o sigue una condición.</p>
+        </details>
+        <details>
+          <summary>Cómo se guarda el progreso</summary>
+          <p>
+            Cada nuevo ejercicio suma 20 XP y cada reto da una estrella. Se guardan en este navegador. La parcela es de
+            práctica y se reinicia al salir.
+          </p>
+        </details>
+      </section>
+    </div>
+  </main></ion-content
+>

@@ -1,11 +1,13 @@
 import { Injectable, signal } from '@angular/core';
 import type { Database } from 'sql.js';
 
+import { niveles, perfilInicial, type Perfil } from './perfil';
 import { aplicarPreferencias, preferenciasIniciales, type Preferencias } from './preferencias';
 
 @Injectable({ providedIn: 'root' })
 export class DatosService {
   readonly usuario = signal('');
+  readonly perfil = signal<Perfil>({ ...perfilInicial });
   readonly completadas = signal<string[]>([]);
   readonly retosSuperados = signal<string[]>([]);
   readonly preferencias = signal<Preferencias>({ ...preferenciasIniciales });
@@ -18,12 +20,18 @@ export class DatosService {
     return this.consultar((db) => Boolean(db.exec('SELECT id FROM cuenta LIMIT 1')[0]), true);
   }
 
-  async registrar(nombre: string, clave: string): Promise<boolean> {
+  async registrar(nombre: string, clave: string, perfil: Perfil = perfilInicial): Promise<boolean> {
+    const perfilNuevo = this.normalizarPerfil(perfil, nombre);
     const sal = Array.from(crypto.getRandomValues(new Uint8Array(16))).join(',');
     const hash = await this.derivarClave(clave, sal);
 
     const id = await this.consultar((db) => {
-      db.run('INSERT OR IGNORE INTO cuenta (nombre, sal, hash) VALUES (?, ?, ?)', [nombre, sal, hash]);
+      db.run('INSERT OR IGNORE INTO cuenta (nombre, sal, hash, perfil) VALUES (?, ?, ?, ?)', [
+        nombre,
+        sal,
+        hash,
+        JSON.stringify(perfilNuevo),
+      ]);
       return db.getRowsModified() === 1 ? Number(db.exec('SELECT last_insert_rowid()')[0].values[0][0]) : undefined;
     }, true);
 
@@ -51,6 +59,7 @@ export class DatosService {
   salir(): void {
     this.cuentaId = undefined;
     this.usuario.set('');
+    this.perfil.set({ ...perfilInicial });
     this.completadas.set([]);
     this.retosSuperados.set([]);
     this.preferencias.set({ ...preferenciasIniciales });
@@ -81,6 +90,17 @@ export class DatosService {
     return nuevo;
   }
 
+  async guardarPerfil(perfil: Perfil): Promise<void> {
+    const cuenta = this.cuentaActiva();
+    const nuevo = this.normalizarPerfil(perfil, this.usuario());
+    await this.consultar((db) => {
+      db.run('UPDATE cuenta SET perfil = ? WHERE id = ?', [JSON.stringify(nuevo), cuenta]);
+    }, true);
+    if (this.cuentaId === cuenta) {
+      this.perfil.set(nuevo);
+    }
+  }
+
   async guardarPreferencias(preferencias: Preferencias): Promise<void> {
     const cuenta = this.cuentaActiva();
     await this.consultar((db) => {
@@ -92,6 +112,15 @@ export class DatosService {
     }
   }
 
+  private normalizarPerfil({ alias, granja, nivel, lenguaje }: Perfil, nombre: string): Perfil {
+    return {
+      alias: alias.trim() || nombre,
+      granja: granja.trim() || perfilInicial.granja,
+      nivel: niveles.includes(nivel) ? nivel : perfilInicial.nivel,
+      lenguaje: lenguaje.trim() || perfilInicial.lenguaje,
+    };
+  }
+
   private cuentaActiva() {
     if (this.cuentaId === undefined) {
       throw new Error('Hace falta iniciar sesión.');
@@ -100,15 +129,18 @@ export class DatosService {
   }
 
   private async abrirSesion(id: number, nombre: string) {
-    const { completadas, retos, preferencias } = await this.consultar((db) => {
+    const { perfil, completadas, retos, preferencias } = await this.consultar((db) => {
+      const valor = db.exec('SELECT perfil FROM cuenta WHERE id = ?', [id])[0]?.values[0][0];
       const fila = db.exec('SELECT valor FROM ajustes WHERE cuenta_id = ?', [id])[0]?.values[0];
       return {
+        perfil: this.normalizarPerfil(valor ? (JSON.parse(String(valor)) as Perfil) : perfilInicial, nombre),
         completadas: this.leerProgreso(db, id),
         retos: this.leerRetos(db, id),
         preferencias: fila ? (JSON.parse(String(fila[0])) as Preferencias) : { ...preferenciasIniciales },
       };
     });
     this.cuentaId = id;
+    this.perfil.set(perfil);
     this.completadas.set(completadas);
     this.retosSuperados.set(retos);
     this.preferencias.set(preferencias);
@@ -142,6 +174,9 @@ export class DatosService {
         );
         PRAGMA user_version = 2;
       `);
+    }
+    if (version < 3) {
+      db.run('ALTER TABLE cuenta ADD COLUMN perfil TEXT; PRAGMA user_version = 3;');
     }
     db.run('PRAGMA foreign_keys = ON');
   }

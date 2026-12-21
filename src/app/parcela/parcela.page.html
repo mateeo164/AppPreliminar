@@ -1,0 +1,51 @@
+<ion-content>
+  <main class="contenedor parcela">
+    <section class="panel cultivo" aria-labelledby="titulo-parcela">
+      <div>
+        <p class="etiqueta">Parcela de práctica</p>
+        <h1 id="titulo-parcela">Primera cosecha</h1>
+        <p>Programa a Flow para sembrar, regar y llenar la cesta.</p>
+      </div>
+      <img
+        [src]="'assets/img/granja/parcela' + fase() + '.png'"
+        [alt]="['Parcela vacía', 'Brotes en la tierra', 'Hortalizas maduras', 'Cesta llena'][fase()]"
+        width="160"
+        height="110"
+      />
+      <p class="marcador">Paso {{ fase() }} de {{ pasos.length }}</p>
+    </section>
+
+    <section class="panel editor" aria-labelledby="titulo-editor">
+      <h2 id="titulo-editor"><label for="programa">Tu programa</label></h2>
+      <p id="ayuda">Escribe una orden por línea o toca los botones. Cada ejecución empieza con la tierra vacía.</p>
+      <div class="ordenes">
+        @for (paso of pasos; track paso.orden) {
+          <button type="button" class="secundario" [disabled]="enCurso()" (click)="agregar(paso.orden)">
+            <code>{{ paso.orden }}</code>
+          </button>
+        }
+      </div>
+      <textarea
+        id="programa"
+        #programa
+        aria-describedby="ayuda"
+        rows="5"
+        [value]="codigo()"
+        [readOnly]="enCurso()"
+        (input)="codigo.set(programa.value)"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        placeholder="sembrar()"
+      ></textarea>
+      <div class="acciones">
+        <ion-button [disabled]="enCurso() || !codigo().trim()" (click)="ejecutar()">
+          {{ enCurso() ? 'Ejecutando…' : 'Ejecutar' }}
+        </ion-button>
+        <button type="button" class="secundario" (click)="reiniciar()">Reiniciar</button>
+      </div>
+      <p role="status" class="mensaje">{{ mensaje() }}</p>
+    </section>
+  </main>
+</ion-content>

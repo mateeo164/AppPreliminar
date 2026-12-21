@@ -2,35 +2,26 @@
   <ion-toolbar>
     <div class="barra">
       <app-marca />
-      <nav class="enlaces" aria-label="Menú principal">
-        <a routerLink="/aula/inicio" routerLinkActive="activo" ariaCurrentWhenActive="page">Inicio</a>
-        <a
-          routerLink="/aula"
-          routerLinkActive="activo"
-          [routerLinkActiveOptions]="{
-            paths: 'exact',
-            queryParams: 'ignored',
-            matrixParams: 'ignored',
-            fragment: 'ignored',
-          }"
-          ariaCurrentWhenActive="page"
-          >Mi ruta</a
-        >
-        <a
-          routerLink="/aula/ajustes"
-          routerLinkActive="activo"
-          [routerLinkActiveOptions]="{
-            paths: 'exact',
-            queryParams: 'ignored',
-            matrixParams: 'ignored',
-            fragment: 'ignored',
-          }"
-          ariaCurrentWhenActive="page"
-          >Ajustes</a
-        >
-        <a routerLink="/aula/retos" routerLinkActive="activo" ariaCurrentWhenActive="page">Retos</a
-        ><button type="button" (click)="salir()">Salir</button>
+      <nav aria-label="Menú principal">
+        @for (item of menu; track item.ruta) {
+          <a
+            [routerLink]="item.ruta"
+            routerLinkActive="activo"
+            [routerLinkActiveOptions]="{
+              paths: 'exact',
+              queryParams: 'ignored',
+              matrixParams: 'ignored',
+              fragment: 'ignored',
+            }"
+            ariaCurrentWhenActive="page"
+          >
+            <img class="pixel" [src]="'assets/img/' + item.icono + '.png'" alt="" />{{ item.nombre }}</a
+          >
+        }
       </nav>
+      <button type="button" (click)="salir()">
+        <img class="pixel" src="assets/img/granja/salir.png" alt="" />Salir
+      </button>
     </div>
   </ion-toolbar>
 </ion-header>

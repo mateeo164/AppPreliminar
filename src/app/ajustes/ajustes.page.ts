@@ -1,7 +1,7 @@
-import type { OnDestroy } from '@angular/core';
 import { Component, inject, signal } from '@angular/core';
 import { IonButton, IonContent, IonRange, IonToggle } from '@ionic/angular';
 
+import { CamposPerfilComponent } from '../campos-perfil.component';
 import { DatosService } from '../datos.service';
 import { aplicarPreferencias, colores, fuentes, type Preferencias } from '../preferencias';
 
@@ -9,103 +9,51 @@ import { aplicarPreferencias, colores, fuentes, type Preferencias } from '../pre
   selector: 'app-ajustes',
   templateUrl: './ajustes.page.html',
   styleUrls: ['./ajustes.page.scss'],
-  imports: [IonButton, IonContent, IonRange, IonToggle],
+  imports: [IonButton, IonContent, IonRange, IonToggle, CamposPerfilComponent],
 })
-export class AjustesPage implements OnDestroy {
-  private readonly datos = inject(DatosService);
+export class AjustesPage {
+  readonly datos = inject(DatosService);
   readonly colores = colores;
   readonly fuentes = fuentes;
-  readonly borrador = signal<Preferencias>({ ...this.datos.preferencias() });
+  readonly borrador = signal({ ...this.datos.preferencias() });
+  perfil = { ...this.datos.perfil() };
   readonly mensaje = signal('');
+  destino: 'perfil' | 'apariencia' = 'perfil';
   readonly guardando = signal(false);
-  private eventos?: AbortController;
 
-  ionViewDidEnter(): void {
-    this.quitarEventos();
+  ionViewWillEnter(): void {
+    this.perfil = { ...this.datos.perfil() };
     this.borrador.set({ ...this.datos.preferencias() });
     this.mensaje.set('');
-
-    const panel = document.getElementById('controles-apariencia');
-    const vistaPrevia = document.querySelector('#vista-previa');
-    if (!panel || !vistaPrevia) {
-      return;
-    }
-
-    vistaPrevia.classList.remove('ajustada');
-    this.eventos = new AbortController();
-    const opciones = { signal: this.eventos.signal };
-
-    panel.addEventListener(
-      'change',
-      (evento) => {
-        const control = evento.target;
-        if (control instanceof HTMLInputElement && control.name === 'color') {
-          this.previsualizar({ color: Number(control.value) });
-        }
-        if (control instanceof HTMLSelectElement && control.name === 'fuente') {
-          this.previsualizar({ fuente: Number(control.value) });
-        }
-      },
-      opciones,
-    );
-
-    panel.addEventListener(
-      'ionChange',
-      (evento) => {
-        if (evento.target === panel.querySelector('ion-toggle')) {
-          const cambio = evento as CustomEvent<{ checked: boolean }>;
-          this.previsualizar({ oscuro: cambio.detail.checked });
-        }
-      },
-      opciones,
-    );
-
-    panel.addEventListener(
-      'ionInput',
-      (evento) => {
-        if (evento.target === panel.querySelector('ion-range')) {
-          const cambio = evento as CustomEvent<{ value: number }>;
-          this.previsualizar({ tamano: cambio.detail.value });
-        }
-      },
-      opciones,
-    );
   }
-
   ionViewWillLeave(): void {
-    this.quitarEventos();
     aplicarPreferencias(this.datos.preferencias());
   }
-
-  ngOnDestroy(): void {
-    this.quitarEventos();
+  previsualizar(cambio: Partial<Preferencias>): void {
+    this.borrador.update((actual) => ({ ...actual, ...cambio }));
+    aplicarPreferencias(this.borrador());
+    this.mensaje.set('');
   }
-
-  async guardar(): Promise<void> {
-    if (this.guardando()) {
-      return;
-    }
-
+  async guardar(tipo: 'perfil' | 'apariencia'): Promise<void> {
+    if (this.guardando()) return;
+    this.destino = tipo;
     this.guardando.set(true);
     try {
-      await this.datos.guardarPreferencias(this.borrador());
-      document.querySelector('#vista-previa')?.classList.toggle('ajustada', false);
-      this.mensaje.set('Apariencia guardada.');
+      if (tipo === 'perfil') {
+        if (!this.perfil.alias.trim() || !this.perfil.granja.trim()) {
+          this.mensaje.set('Escribe tu apodo y el nombre de tu granja.');
+          return;
+        }
+        await this.datos.guardarPerfil(this.perfil);
+        this.mensaje.set('Perfil guardado.');
+      } else {
+        await this.datos.guardarPreferencias(this.borrador());
+        this.mensaje.set('Apariencia guardada.');
+      }
     } catch {
-      this.mensaje.set('No se pudo guardar la apariencia. Inténtalo de nuevo.');
+      this.mensaje.set('No se pudieron guardar los cambios. Inténtalo de nuevo.');
     } finally {
       this.guardando.set(false);
     }
-  }
-
-  private previsualizar(cambio: Partial<Preferencias>) {
-    this.borrador.update((actual) => ({ ...actual, ...cambio }));
-    aplicarPreferencias(this.borrador());
-    document.querySelector('#vista-previa')?.classList.toggle('ajustada', true);
-    this.mensaje.set('');
-  }
-
-  private quitarEventos() {
-    this.eventos?.abort();
   }
 }

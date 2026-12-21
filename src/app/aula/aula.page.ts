@@ -16,7 +16,9 @@ export class AulaPage {
   readonly datos = inject(DatosService);
   readonly curso = input<string>();
   readonly cursos = cursos;
-  readonly seleccionado = computed(() => this.cursos.find((curso) => curso.id === this.curso()) ?? this.cursos[0]);
+  readonly seleccionado = computed(
+    () => this.cursos.find((curso) => curso.id === (this.curso() ?? this.datos.perfil().lenguaje)) ?? this.cursos[0],
+  );
   readonly lecciones = computed(() => this.seleccionado().lecciones);
   readonly total = computed(
     () => this.lecciones().filter((leccion) => this.datos.completadas().includes(leccion.id)).length,
